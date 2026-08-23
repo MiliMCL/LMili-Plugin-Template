@@ -1,5 +1,7 @@
 # LMili Plugin Template
 
+（[ENGLISH](/README-EN.md)） / （[中文](/README.md)）
+
 > 一键起步的 **LMili 26.2** 插件开发模版，大幅减少从 Bukkit 迁移到 LMili 的工作量。
 
 LMili（[MiliMCL/LMili](https://github.com/MiliMCL/LMili)）是基于 Folia 的高性能 Minecraft
