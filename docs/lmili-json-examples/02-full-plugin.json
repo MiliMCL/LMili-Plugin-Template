@@ -1,0 +1,9 @@
+{
+  "id":           "example.myplugin",
+  "name":         "MyLmiliPlugin",
+  "version":      "1.0.0",
+  "publisher":    "example",
+  "type":         "plugin",
+  "dependencies": [],
+  "trust":        "LOCAL"
+}

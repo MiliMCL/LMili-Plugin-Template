@@ -1,0 +1,9 @@
+{
+  "id":        "${id}",
+  "name":      "${name}",
+  "version":   "${version}",
+  "publisher": "${publisher}",
+  "type":       "plugin",
+  "dependencies": [],
+  "trust":       "LOCAL"
+}

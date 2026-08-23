@@ -1,0 +1,144 @@
+// =====================================================================
+//  LMili Plugin Template — Gradle (Kotlin DSL) build script
+// =====================================================================
+//
+//  适配目标：LMili 26.2 (基于 Folia) 服务端
+//  依赖坐标：io.github.xucy10:lmili-api:26.2-R0.1
+//  构建工具：Gradle 9.x + JDK 25（与主仓库一致）
+//
+//  使用方法：
+//    1. 把 `plugin-template/` 整个目录复制到新仓库，改名（如 my-lmili-plugin/）
+//    2. 修改 settings.gradle.kts 的 rootProject.name
+//    3. 修改 gradle.properties 的 id/name/version/publisher/main
+//    4. 把主类放到 src/main/java/ 对应包内
+//    5. 修改 src/main/resources/plugin.yml 与 lmili.json
+//    6. 执行 `./gradlew jar` 打包，产物在 build/libs/
+//
+//  从旧 Bukkit 项目迁移：
+//    - 把原 src/ 拷到 src/main/java/
+//    - 把原 plugin.yml 放进 src/main/resources/，并在末尾加
+//          folia-supported: true
+//          mili-supported: true
+//    - 把 lmili.json 模板放进 src/main/resources/（jar 根目录）
+//    - 把依赖换成 compileOnly("io.github.xucy10:lmili-api:26.2-R0.1")
+//
+// =====================================================================
+
+plugins {
+    `java`
+    `maven-publish`
+}
+
+group = "com.example"
+version = "1.0.0"
+
+// Java 25+（LMili 26.2 要求；不要降到 21）
+java {
+    toolchain {
+        languageVersion.set(JavaLanguageVersion.of(25))
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+// ---------------------------------------------------------------
+//  依赖
+// ---------------------------------------------------------------
+//
+//  lmili-api 是 LMili 服务端提供的 API 仓库，使用 compileOnly（运行时由服务端提供）。
+//  LMili 已把 Paper / Folia / Bytebuf / Photographer 等 API 一并打入，插件引用
+//  lmili-api 即可写 Bukkit + Folia + LMili 三套 API，不必再单独引 paper-api。
+//
+//  如果需要捆绑第三方运行时依赖（HikariCP、OkHttp 等），把它们声明为
+//  `implementation`，再用下面的 `jar` 任务把它们打进最终产物。
+//
+dependencies {
+    compileOnly("io.github.xucy10:lmili-api:26.2-R0.1")
+
+    // 示例：第三方运行时依赖（按需启用）
+    // implementation("com.zaxxer:HikariCP:5.1.0")
+
+    testImplementation("org.junit.jupiter:junit-jupiter:5.10.2")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+}
+
+// ---------------------------------------------------------------
+//  编译选项
+// ---------------------------------------------------------------
+tasks.withType<JavaCompile> {
+    options.encoding = "UTF-8"
+    options.compilerArgs.addAll(listOf("-Xlint:all", "-Xlint:-processing", "-Xlint:-options"))
+}
+
+tasks.withType<Test> {
+    useJUnitPlatform()
+    testLogging {
+        events("passed", "skipped", "failed")
+    }
+}
+
+// ---------------------------------------------------------------
+//  主类（plugin.yml 的 main 字段）
+// ---------------------------------------------------------------
+// 默认：com.example.lmiliplugin.MyLmiliPlugin
+// 修改后请同步更新 src/main/resources/plugin.yml 的 main 字段
+//
+val pluginMain = providers.gradleProperty("plugin.main")
+    .orElse("com.example.lmiliplugin.MyLmiliPlugin")
+
+// ---------------------------------------------------------------
+//  processResources —— 将资源的 ${...} 占位符替换为真实值
+// ---------------------------------------------------------------
+//  plugin.yml / lmili.json 里出现的 ${id} ${name} ${version} ${main} ${publisher}
+//  均来自 gradle.properties（或 -Pplugin.xxx=... 覆盖）。
+//
+val pluginId      = providers.gradleProperty("plugin.id").orElse("example.myplugin")
+val pluginName    = providers.gradleProperty("plugin.name").orElse("MyLmiliPlugin")
+val pluginVersion = providers.gradleProperty("plugin.version").orElse(version.toString())
+val publisher     = providers.gradleProperty("plugin.publisher").orElse("example")
+
+tasks.processResources {
+    filesMatching(listOf("plugin.yml", "lmili.json")) {
+        expand(
+            "id"        to pluginId.get(),
+            "name"      to pluginName.get(),
+            "version"   to pluginVersion.get(),
+            "main"      to pluginMain.get(),
+            "publisher" to publisher.get(),
+        )
+    }
+}
+
+// ---------------------------------------------------------------
+//  jar —— 产出可分发的插件 jar
+// ---------------------------------------------------------------
+//  compileOnly 的 lmili-api 不会被打入（运行时由服务端提供）。
+//  启用 `implementation` 依赖后，默认会把它们打进 jar（fat jar），
+//  与经典 Bukkit 插件分发方式一致。
+//
+tasks.jar {
+    archiveBaseName.set(project.name)
+    // 默认 [name]-[version].jar，例如 my-lmili-plugin-1.0.0.jar
+
+    manifest {
+        attributes(
+            "Implementation-Title"    to project.name,
+            "Implementation-Version"  to project.version,
+            "Implementation-Vendor"   to pluginId.get().substringBefore('.'),
+        )
+    }
+
+    // 可选：把 runtime classpath 里的第三方依赖打进 jar（fat jar）。
+    // 注释掉这段则只打包本插件自己的类与资源。
+    // from(configurations.runtimeClasspath.get().map { if (it.isDirectory) it else zipTree(it) }) {
+    //     exclude("META-INF/*.SF", "META-INF/*.DSA", "META-INF/*.RSA", "META-INF/LICENSE*", "META-INF/NOTICE*")
+    // }
+    // duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
+
+// shadow 插件（若需 relocate 依赖防止冲突）：
+//   plugins { id("com.gradleup.shadow") version "9.0.0" }
+//   tasks.shadowJar { relocate("com.zaxxer.hikari", "com.example.lib.hikari") }
+//   注：模板默认不引入 shadow，普通插件用上方 jar 配置即可。

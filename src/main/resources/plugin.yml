@@ -1,0 +1,64 @@
+# =====================================================================
+#  Bukkit / Paper / Folia / LMili 通用 plugin.yml
+# =====================================================================
+#
+#  字段说明：
+#    name              插件名（Bukkit 主键，必须与 jar 文件名匹配 LMili fallback 规则）
+#    version           SemVer
+#    main              主类全限定名
+#    api-version       Bukkit API 目标版本（'1.21' 对应 Bukkit 1.21+）
+#    description       一行简介（部分服务端会展示给控制台）
+#    authors           作者列表（数组或逗号分隔）
+#    depend / softdepend / loadbefore
+#                      经典依赖声明，LMili 完全兼容。
+#    folia-supported   Folia 官方字段，声明插件兼容 Folia 区域线程模型
+#    mili-supported    LMili 弱约束标记：表示此插件已适配 LMili 调度器 API
+#
+#  ${...} 占位符由 build.gradle.kts 在 processResources 时替换，
+#  你也可以直接写死实际值。
+#
+
+name: ${name}
+version: ${version}
+main: ${main}
+api-version: '1.21'
+description: ${name} - LMili plugin template
+authors:
+  - ${publisher}
+  - LMili Template
+
+# 依赖：Folia/Paper/LMili 都基于 Bukkit，因此不需要再声明 paper 或 bukkit。
+depend: []
+
+# 可选依赖（声明但不强求）
+softdepend:
+  - Vault
+  - LuckPerms
+
+# 在哪些插件之前加载（可选）
+loadbefore: []
+
+# 权限节点（推荐：所有权限集中在 plugin.yml 声明）
+permissions:
+  myplugin.admin:
+    description: Admin permission for ${name}
+    default: op
+  myplugin.use:
+    description: Basic usage permission
+    default: true
+
+# ============================================================
+#  服务端特性标记
+# ============================================================
+#
+#  folia-supported: true
+#    - 向 Folia 服务端声明已适配区域线程模型
+#    - LMili 基于 Folia，因此也识别此字段
+#
+#  mili-supported: true
+#    - 向 LMili 服务端声明已适配 LMili 挂起式调度器
+#    - LMili 通过反射读取此字段（参见 MiliPlugin.checkPluginYml）
+#    - 仅作为信息标记，**不影响实际加载**
+#
+folia-supported: true
+mili-supported: true

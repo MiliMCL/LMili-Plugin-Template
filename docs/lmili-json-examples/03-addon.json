@@ -1,0 +1,8 @@
+{
+  "id":        "example.myplugin.market",
+  "name":      "Market",
+  "version":   "1.0.0",
+  "publisher": "example",
+  "type":      "addon",
+  "parent":    "example.myplugin"
+}
