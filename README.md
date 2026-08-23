@@ -2,7 +2,7 @@
 
 （[ENGLISH](/README-EN.md)） / （[中文](/README.md)）
 
-> 一键起步的 **LMili 26.2** 插件开发模版，大幅减少从 Bukkit 迁移到 LMili 的工作量。
+> 一键起步的 **LMili** 插件开发模版，大幅减少从 Bukkit 迁移到 LMili 的工作量。
 
 LMili（[MiliMCL/LMili](https://github.com/MiliMCL/LMili)）是基于 Folia 的高性能 Minecraft
 服务端核心。本模版为你准备好了：
