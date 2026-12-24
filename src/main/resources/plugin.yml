@@ -3,7 +3,7 @@
 # =====================================================================
 #
 #  字段说明：
-#    name              插件名（Bukkit 主键，必须与 jar 文件名匹配 LMili fallback 规则）
+#    name              插件名（Bukkit 主键，建议与插件显示名保持一致）
 #    version           SemVer
 #    main              主类全限定名
 #    api-version       Bukkit API 目标版本（'1.21' 对应 Bukkit 1.21+）
@@ -14,8 +14,8 @@
 #    folia-supported   Folia 官方字段，声明插件兼容 Folia 区域线程模型
 #    mili-supported    LMili 弱约束标记：表示此插件已适配 LMili 调度器 API
 #
-#  ${...} 占位符由 build.gradle.kts 在 processResources 时替换，
-#  你也可以直接写死实际值。
+#  资源中的占位符（美元符号加花括号，形如 name / version / main / publisher）
+#  由 build.gradle.kts 在 processResources 时替换，你也可以直接写死实际值。
 #
 
 name: ${name}

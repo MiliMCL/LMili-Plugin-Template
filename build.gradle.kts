@@ -49,9 +49,18 @@ repositories {
 //  依赖
 // ---------------------------------------------------------------
 //
-//  lmili-api 是 LMili 服务端提供的 API 仓库，使用 compileOnly（运行时由服务端提供）。
-//  LMili 已把 Paper / Folia / Bytebuf / Photographer 等 API 一并打入，插件引用
-//  lmili-api 即可写 Bukkit + Folia + LMili 三套 API，不必再单独引 paper-api。
+//  lmili-api 使用 compileOnly（运行时由服务端提供）。
+//
+//  ⚠️ 过渡期说明（当前已发布的 26.2-R0.2）：lmili-api 目前仍打包 Paper /
+//  Folia / Bukkit API 面，因此这里**只声明 lmili-api 即可**，不要再加
+//  paper-api / folia-api —— 它们与 lmili-api 声明的 paper-mojangapi
+//  capability 冲突，Gradle 会直接拒绝解析。
+//
+//  后续版本（lmili-api 拆分为仅 fun.bm.mili.* 之后）：请改为同时声明
+//    compileOnly("io.papermc.paper:paper-api:...")        // Bukkit/Paper 类型
+//    compileOnly("dev.folia:folia-api:...")                // 通用/Folia 调度接口
+//    compileOnly("io.github.xucy10:lmili-api:<新版本>")     // Mili 自有 API
+//  届时 lmili-api 不再自带 Paper 类型，必须由上面两者提供。
 //
 //  如果需要捆绑第三方运行时依赖（HikariCP、OkHttp 等），把它们声明为
 //  `implementation` 只是让它们参与编译与运行期类路径，并不会自动打进
@@ -97,6 +106,10 @@ val pluginMain = providers.gradleProperty("plugin.main")
 // ---------------------------------------------------------------
 //  plugin.yml / lmili.json 里出现的 ${id} ${name} ${version} ${main} ${publisher}
 //  均来自 gradle.properties（或 -Pplugin.xxx=... 覆盖）。
+//
+//  ⚠️ 资源文件里不要出现「裸 $」（即 ${...} 之外的美元符）：expand() 使用 Groovy
+//  模板引擎，裸 $ 会让模板解析失败（报 SimpleTemplateScript 语法错误）。需要
+//  字面美元符时请写成 \$ 或干脆避开。
 //
 val pluginId      = providers.gradleProperty("plugin.id").orElse("example.myplugin")
 val pluginName    = providers.gradleProperty("plugin.name").orElse("MyLmiliPlugin")

@@ -34,9 +34,19 @@ repositories {
 }
 
 dependencies {
-    // Paper API (includes Bukkit + Folia scheduler types) for compilation.
-    compileOnly("io.papermc.paper:paper-api:26.2.build.135-stable")
-    // LMili unified-scheduling API.
+    // 只声明 lmili-api（过渡期：26.2-R0.2 仍打包 Paper / Folia / Bukkit API 面，
+    // 通用模板所需的 org.bukkit、threadedregions.scheduler、brigadier、lifecycle
+    // 等类型都能从中解析）。
+    //
+    // ⚠️ 不要再额外添加 io.papermc.paper:paper-api 或 dev.folia:folia-api：
+    // 两者都声明 capability com.destroystokyo.paper:paper-mojangapi，与 lmili-api
+    // R0.2 声明的同名 capability 冲突，Gradle 会直接拒绝解析
+    // （Cannot select module with conflict on capability ...）。
+    //
+    // 后续版本（lmili-api 拆分为仅 fun.bm/mili.* 之后）请改为同时声明：
+    //   compileOnly("io.papermc.paper:paper-api:...")      // Bukkit/Paper 类型
+    //   compileOnly("dev.folia:folia-api:...")              // 本模板还需 Folia 调度接口
+    //   compileOnly("io.github.xucy10:lmili-api:<新版本>")   // Mili 自有 API
     compileOnly("io.github.xucy10:lmili-api:26.2-R0.2")
 
     testImplementation("org.junit.jupiter:junit-jupiter:5.10.2")
@@ -59,6 +69,9 @@ val publisher = providers.gradleProperty("plugin.publisher").orElse("example")
 val pluginMain = providers.gradleProperty("plugin.main")
     .orElse("com.example.universalplugin.UniversalPlugin")
 
+// ⚠️ 资源文件里不要出现「裸 $」（即 ${...} 之外的美元符）：expand() 使用 Groovy
+// 模板引擎，裸 $ 会让模板解析失败（报 SimpleTemplateScript 语法错误）。需要
+// 字面美元符时请写成 \$ 或干脆避开。
 tasks.processResources {
     filesMatching(listOf("plugin.yml", "paper-plugin.yml", "lmili.json")) {
         expand(

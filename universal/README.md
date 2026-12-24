@@ -54,10 +54,16 @@ jar 根目录三份齐全，各平台读自己的：
 
 ## 构建
 
-依赖均为 compileOnly，运行时由服务端提供：
+依赖均为 compileOnly，运行时由服务端提供，且**只声明 lmili-api**：
 
-- `io.papermc.paper:paper-api:26.2.build.135-stable`（含 Bukkit + Folia 调度类型）
-- `io.github.xucy10:lmili-api:26.2-R0.2`
+- `io.github.xucy10:lmili-api:26.2-R0.2` —— 其 jar 内已打包 Paper / Folia API 面
+  （`org.bukkit`、`io.papermc.paper.threadedregions.scheduler.*`、`command.brigadier`、
+  `plugin.lifecycle`），本模板用到的类型全部可以从中解析。
+
+> ⚠️ 不要再额外添加 `io.papermc.paper:paper-api`：它的 `.module` 元数据声明了
+> capability `com.destroystokyo.paper:paper-mojangapi`，与 lmili-api 声明的同名
+> capability 冲突，Gradle 会直接拒绝解析（`Cannot select module with conflict on
+> capability ...`）。详见 `build.gradle.kts` 中的说明。
 
 ```bash
 ./gradlew jar   # 仓库根目录的 wrapper，或把 universal/ 拷出去用 Gradle 9.x + JDK 25
