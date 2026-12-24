@@ -14,6 +14,7 @@
 * ✅ `docs/lmili-json-schema.md` — complete documentation for all `lmili.json` fields
 * ✅ `docs/lmili-json-examples/` — three valid JSON examples for common use cases
 * ✅ `docs/migration-from-bukkit.md` — Bukkit → LMili migration guide
+* ✅ [`universal/`](universal/README.md) — cross-platform template: one jar for Bukkit / Paper / Folia / LMili, runtime platform detection with a scheduler abstraction
 
 > Scheduling: the unified scheduler is initialised before plugins are loaded, so STARTUP and POSTWORLD plugins can use `Mili.scheduler()` directly in `onEnable`. Plugins must not create their own threads/executors.
 
@@ -70,13 +71,14 @@ plugin-template/
 │   └── resources/
 │       ├── plugin.yml               # Bukkit / Paper / Folia / LMili metadata
 │       └── lmili.json               # Required for LMili Plugin Identity System
-└── docs/
-    ├── lmili-json-schema.md         # lmili.json field documentation
-    ├── lmili-json-examples/
-    │   ├── 01-minimal-plugin.json
-    │   ├── 02-full-plugin.json
-    │   └── 03-addon.json
-    └── migration-from-bukkit.md     # Bukkit → LMili migration guide
+├── docs/
+│   ├── lmili-json-schema.md         # lmili.json field documentation
+│   ├── lmili-json-examples/
+│   │   ├── 01-minimal-plugin.json
+│   │   ├── 02-full-plugin.json
+│   │   └── 03-addon.json
+│   └── migration-from-bukkit.md     # Bukkit → LMili migration guide
+└── universal/                       # Cross-platform template (see universal/README.md)
 ```
 
 ---
@@ -89,7 +91,7 @@ plugin-template/
 | `plugin.yml`            | `name / version / main / api-version`     | + `folia-supported: true` + `mili-supported: true`                                 |
 | Metadata                | `plugin.yml` only                         | + `lmili.json` at the JAR root                                                     |
 | Main class              | `extends JavaPlugin`                      | `extends JavaPlugin` + optional `Mili.isSupported()` detection                     |
-| Scheduling              | Bukkit `BukkitScheduler`                  | Compatible; new code should prefer `Mili.scheduler().forEntity(e).run(ctx -> ...)` |
+| Scheduling              | Bukkit `BukkitScheduler`                  | Not usable under Folia's region model; route everything through `Mili.scheduler()` (no plugin-created threads) |
 | Cross-region operations | No explicit concept in traditional Bukkit | Use `EntityTaskContext.awaitCrossRegion()` for suspendable cross-region operations |
 | Java version            | JDK 17 / 21                               | **JDK 25+** for LMili 26.2                                                         |
 
@@ -103,11 +105,6 @@ plugin-template/
 ./gradlew compileJava
 ```
 
-### Run Tests
-
-```bash
-./gradlew test
-```
 
 ### Build the Plugin
 
@@ -274,12 +271,6 @@ You can keep using the Bukkit-compatible API where appropriate and gradually ado
 
 ## Documentation
 
-* [LMili Documentation](https://github.com/MiliMCL/LMili/tree/main/docs)
-* [Plugin Identity System Design](https://github.com/MiliMCL/LMili/blob/main/docs/Plugin-Identity-System-zh.md)
-* [LMili Plugin Development Guide](https://github.com/MiliMCL/LMili/blob/main/docs/LMili核心插件开发指南.md)
-
----
-
-## License
-
-This template follows the license of the repository in which it is distributed.
+* [LMili Documentation](https://github.com/MiliMCL/LMili/tree/ver/26.2/docs)
+* [Plugin Identity System Design](https://github.com/MiliMCL/LMili/blob/ver/26.2/docs/Plugin-Identity-System-zh.md)
+* [LMili Plugin Development Guide](https://github.com/MiliMCL/LMili/blob/ver/26.2/docs/LMili核心插件开发指南.md)

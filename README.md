@@ -86,7 +86,7 @@ plugin-template/
 | `plugin.yml` 关键字段 | `name / version / main / api-version` | + `folia-supported: true` + `mili-supported: true` |
 | 元数据文件 | 仅 `plugin.yml` | + `lmili.json`（jar 根目录，与 plugin.yml 同级） |
 | 主类 | `extends JavaPlugin` | `extends JavaPlugin` + `Mili.isSupported()` 软检测 |
-| 调度 | Bukkit `BukkitScheduler` | 兼容；推荐新增代码用 `Mili.scheduler().forEntity(e).run(ctx -> ...)` |
+| 调度 | Bukkit `BukkitScheduler` | Folia 区域模型下不可用；全部走 `Mili.scheduler()` 统一调度（禁止自建线程） |
 | 构建工具链 | JDK 17/21 | **JDK 25+**（LMili 26.2 要求） |
 | 跨区操作 | 不存在概念（单线程 Bukkit） | 用 `EntityTaskContext.awaitCrossRegion()` 挂起式跨区 |
 
@@ -97,9 +97,6 @@ plugin-template/
 ```bash
 # 编译验证
 ./gradlew compileJava
-
-# 运行测试
-./gradlew test
 
 # 打 jar（产物 build/libs/my-lmili-plugin-1.0.0.jar）
 ./gradlew jar
@@ -163,6 +160,6 @@ Addon 用三段 `publisher.plugin.addon` 且 `parent` 指向父插件 id。详�
 
 ## 引用
 
-- LMili 文档：<https://github.com/MiliMCL/LMili/tree/main/docs>
-- Plugin Identity System 设计：<https://github.com/MiliMCL/LMili/blob/main/docs/Plugin-Identity-System-zh.md>
-- LMili Plugin Dev Guide：<https://github.com/MiliMCL/LMili/blob/main/docs/LMili核心插件开发指南.md>
+- LMili 文档：<https://github.com/MiliMCL/LMili/tree/ver/26.2/docs>
+- Plugin Identity System 设计：<https://github.com/MiliMCL/LMili/blob/ver/26.2/docs/Plugin-Identity-System-zh.md>
+- LMili Plugin Dev Guide：<https://github.com/MiliMCL/LMili/blob/ver/26.2/docs/LMili核心插件开发指南.md>

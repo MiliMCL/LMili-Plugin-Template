@@ -11,8 +11,9 @@
 2. **加元数据**：把 `src/main/resources/lmili.json` 加入你的资源目录（参考
    [`docs/lmili-json-examples/`](lmili-json-examples/) 的 3 个示例之一）。
 3. **标记兼容性**：在 `plugin.yml` 加上 `folia-supported: true` 和 `mili-supported: true`。
-4. **不改业务代码**：95% 的标准 Bukkit 代码可以**直接运行**。事件、命令、Block 编辑、Inventory
-   操作、配置读写……全部保持原样。
+4. **改调度代码**：事件、命令、配置读写等标准 Bukkit 代码保持原样；但 `BukkitScheduler`
+   在 Folia 区域模型下不可用（调用抛 `UnsupportedOperationException`），定时/延迟/异步任务
+   必须改走 `Mili.scheduler()`，自建线程/线程池必须删除。
 5. **可选升级**：把需要跨区/延迟执行的关键路径升级到 `Mili.scheduler()` API，享受
    virtual thread 挂起式调度。
 
@@ -35,7 +36,8 @@
 
 完成上述改动后，你的插件：
 
-- ✅ 仍然可以在纯 Bukkit / Paper / Folia / LMili 上加载
+- ✅ 在 LMili 上加载（引用 `Mili` API 的插件不能在纯 Bukkit/Paper 上加载；要一份 jar
+  跨 Bukkit / Paper / Folia / LMili，用仓库根目录的 `universal/` 模板）
 - ✅ 在 LMili 上获得规范的 Plugin ID（不再是 `legacy.<sanitized>`）
 - ✅ 可以在 LMili 上被识别为 addon 父插件
 - ✅ 为未来升级到 LMili 调度器 API 做好准备
@@ -109,7 +111,7 @@ legacy.myawesomeplugin    (PluginId.normalize 把 MyAwesomePlugin → myawesomep
 
 | 写法 | 适用场景 | 在 LMili 上的行为 |
 |------|----------|------------------|
-| `Bukkit.getScheduler().runTask(plugin, runnable)` | 单线程全局任务；不需要绑定实体 | ✅ 直接生效（运行在主 region 线程） |
+| `Bukkit.getScheduler().runTask(plugin, runnable)` | 旧 Bukkit 全局任务 | ❌ 不可用，抛 `UnsupportedOperationException`，必须迁移 |
 | `entity.getScheduler().run(plugin, task, retired)` | Folia 标准：绑定实体执行 | ✅ 直接生效 |
 | `Mili.scheduler().forEntity(e).run(ctx -> {...})` | LMili 挂起式 API；虚拟线程后端 | ✅ 享受 virtual thread + EntityTaskContext |
 
@@ -267,7 +269,7 @@ addon 自动共享父插件的 SchedulerDomain（即同 region 的任务共享�
 - 创建 ReplayMod 摄影师 —— `org.leavesmc.leaves.entity.photographer.Photographer`
 - 查询 tick region 状态 —— `fun.bm.mili.lmili.api.ThreadedRegionizer`
 
-完整 API 列表参考 LMili 主仓库的 [`docs/LMili核心插件开发指南.md`](https://github.com/MiliMCL/LMili/blob/main/docs/LMili核心插件开发指南.md)。
+完整 API 列表参考 LMili 主仓库的 [`docs/LMili核心插件开发指南.md`](https://github.com/MiliMCL/LMili/blob/ver/26.2/docs/LMili核心插件开发指南.md)。
 
 ---
 
@@ -276,9 +278,7 @@ addon 自动共享父插件的 SchedulerDomain（即同 region 的任务共享�
 迁移完成后跑一遍：
 
 - [ ] `./gradlew jar` 产出 `build/libs/<your-plugin>.jar`
-- [ ] jar 内 `META-INF/MANIFEST.MF` 有 `Main-Class` 字段（即便 Bukkit 不强制，可读性更好）
 - [ ] jar 根目录同时存在 `plugin.yml` 和 `lmili.json`
 - [ ] 把 jar 放进 LMili 服务端 `plugins/` 启动，控制台出现
       `[LMili][PluginID] Registered <YourPlugin> (lmili.json) id=<your.id> ...`
 - [ ] 旧的 Bukkit 命令、事件、调度任务依然工作
-- [ ] （可选）`/pluginid info <your.id>` 命令能查到你的插件
