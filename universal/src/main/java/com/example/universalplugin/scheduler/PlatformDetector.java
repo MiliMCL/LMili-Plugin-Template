@@ -8,6 +8,14 @@ import java.lang.reflect.Constructor;
  * Runtime platform detection. Detection order: LMili (Folia-based, check
  * first) → Folia → Paper → Bukkit.
  *
+ * <p>Timing: call {@link #detect()} / {@link #createAdapter(Plugin)} from
+ * {@code onEnable} (or later), never from a static initializer or plugin
+ * constructor. LMili detection reads {@code Mili.isSupported()}, which is
+ * only true once the unified scheduler is registered; LMili registers it
+ * before plugins are loaded, so detection in {@code onEnable} (STARTUP or
+ * POSTWORLD) is reliable, while detecting earlier could misclassify LMili
+ * as plain Folia.</p>
+ *
  * <p>Only class-name strings and reflection are used here, so this class
  * itself loads on every platform. The Folia/LMili adapter classes are
  * instantiated reflectively and are therefore only loaded when the

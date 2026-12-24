@@ -40,16 +40,36 @@ public final class ModuleBootstrap {
     }
 
     private static void scheduleNext(@NotNull final MyLmiliPlugin plugin) {
-        pending = Mili.scheduler().runDelayedCancellable(() -> {
+        CancellableTask handle = Mili.scheduler().runDelayedCancellable(() -> {
             if (!RUNNING.get()) {
                 return;
             }
-            // Cheap periodic work goes here. This runs off the region tick
-            // threads: do not touch entities/worlds directly. Hop onto an
-            // entity or location via Mili.scheduler().forEntity(entity) /
-            // runAt(location, ctx -> ...) when you need world state.
-            scheduleNext(plugin);
+            try {
+                // Cheap periodic work goes here. This runs off the region
+                // tick threads: do not touch entities/worlds directly. Hop
+                // onto an entity or location via
+                // Mili.scheduler().forEntity(entity) /
+                // runAt(location, ctx -> ...) when you need world state.
+            } catch (Throwable t) {
+                // Log and keep the chain alive: an exception in one round
+                // must not silently stop the periodic task.
+                plugin.getLogger().warning(
+                        "[MyLmiliPlugin] periodic task failed: " + t);
+            } finally {
+                if (RUNNING.get()) {
+                    scheduleNext(plugin);
+                }
+            }
         }, 1L, TimeUnit.SECONDS);
+        pending = handle;
+        if (handle.isCancelled()) {
+            // Submission was rejected (already-cancelled handle, no
+            // exception): do not leave RUNNING=true with nothing scheduled.
+            RUNNING.set(false);
+            pending = null;
+            plugin.getLogger().warning(
+                    "[MyLmiliPlugin] periodic task submission rejected; stopped");
+        }
     }
 
     static void stop(@NotNull final MyLmiliPlugin plugin) {

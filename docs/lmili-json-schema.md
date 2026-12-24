@@ -121,14 +121,18 @@ LMili **永远不会**基于 metadata 自动把 trust 提升到 `VERIFIED`——
 
 ## 字段缺失/非法时的行为
 
-LMili 在解析失败时**不会**抛出异常中止服务器启动，而是：
+`lmili.json` 是 LMili 26.2 的硬性要求（PluginIdentityBootstrap 严格模式）：
 
-1. 解析失败 → `lmili.json` 被忽略
-2. 退回读取 `plugin.yml`，按 Bukkit legacy 路径处理
-3. 得到的 PluginType 为 `LEGACY`，id 落入 `legacy.*` 命名空间
+1. 没有 `lmili.json` → 插件被**强制禁用**并在日志报告原因，不再走
+   Bukkit legacy 兜底路径。
+2. `lmili.json` 解析失败 / 身份字段非法 → 拿不到有效身份，同样无法通过
+   准入、会被禁用。
+3. 正常声明身份 → 进入身份注册流程；未声明 `schedulerDelegation` 时
+   默认 `LMILI_REQUIRED`。
 
-这意味着**未带 `lmili.json` 的插件依然能正常加载**，但会失去 LMili 的
-addon 关系、调度域共享、信任标识等能力。
+所以每个要在 LMili 上运行的插件（原生与通用性插件都一样）都必须在 jar
+根目录带合法的 `lmili.json`；通用性插件另外还要声明 `mainClass` 供
+LMili 检查，原生 LMili 插件不需要。
 
 ---
 

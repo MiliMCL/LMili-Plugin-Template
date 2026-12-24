@@ -23,6 +23,12 @@ public final class UniversalCommand implements CommandExecutor, TabCompleter {
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+        handle(sender);
+        return true;
+    }
+
+    /** Shared by the Bukkit command path and Paper's Brigadier registration. */
+    public void handle(CommandSender sender) {
         sender.sendMessage("§a[UniversalPlugin] §7platform: §f" + plugin.scheduler().platform());
         if (sender instanceof Player player) {
             // Delayed greeting bound to the player entity: region thread on
@@ -33,7 +39,6 @@ public final class UniversalCommand implements CommandExecutor, TabCompleter {
                             () -> player.sendMessage("§7(scheduled via SchedulerAdapter)")),
                     20L);
         }
-        return true;
     }
 
     @Override

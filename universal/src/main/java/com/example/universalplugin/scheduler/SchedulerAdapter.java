@@ -29,13 +29,19 @@ public interface SchedulerAdapter {
 
     Platform platform();
 
-    /** Run as soon as possible on the global/main thread equivalent. */
+    /**
+     * Run as soon as possible in the global tick context: main thread on
+     * Bukkit/Paper, global region thread on Folia, and on LMili the global
+     * region tick via the Bukkit compatibility bridge (not the async
+     * facility). Still not a licence to touch region-owned world state:
+     * use {@link #runAt} / {@link #runForEntity} for that.
+     */
     void runGlobal(Runnable task);
 
-    /** Run after {@code delayTicks} on the global/main thread equivalent. */
+    /** Run after {@code delayTicks} in the global tick context (see {@link #runGlobal}). */
     Cancellable runDelayed(Runnable task, long delayTicks);
 
-    /** Run repeatedly on the global/main thread equivalent. */
+    /** Run repeatedly in the global tick context (see {@link #runGlobal}). */
     Cancellable runRepeating(Runnable task, long delayTicks, long periodTicks);
 
     /** Run on the thread that owns {@code location} (region thread on Folia/LMili). */
@@ -44,7 +50,10 @@ public interface SchedulerAdapter {
     /** Run on the thread that owns {@code entity}; dropped if it is removed first. */
     void runForEntity(Entity entity, Runnable task);
 
-    /** Run off the tick threads. Never touch world/entity state here. */
+    /**
+     * Run off the tick threads (async facility). This is a different
+     * concept from {@link #runGlobal}: never touch world/entity state here.
+     */
     Cancellable runAsync(Runnable task);
 
     /** Run off the tick threads after {@code delayTicks}. */

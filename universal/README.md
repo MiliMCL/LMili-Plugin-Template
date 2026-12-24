@@ -12,8 +12,8 @@ LMili 侧适配 **LMili 26.2**（依赖 `io.github.xucy10:lmili-api:26.2-R0.2`�
 
 | 抽象方法 | Bukkit / Paper | Folia | LMili |
 |---|---|---|---|
-| `runGlobal` | BukkitScheduler 主线程 | GlobalRegionScheduler | 统一调度 `runAsync`（无单一全局 tick 线程） |
-| `runDelayed` / `runRepeating` | `runTaskLater` / `runTaskTimer` | GlobalRegionScheduler `runDelayed` / `runAtFixedRate` | `runDelayedCancellable`，周期任务自重调度 |
+| `runGlobal` | BukkitScheduler 主线程 | GlobalRegionScheduler | Bukkit 兼容桥接 GlobalRegionScheduler（全局 tick；统一调度 `runAsync` 是异步设施，不冒充全局 tick） |
+| `runDelayed` / `runRepeating` | `runTaskLater` / `runTaskTimer` | GlobalRegionScheduler `runDelayed` / `runAtFixedRate` | 兼容桥接 GlobalRegionScheduler `runDelayed`，周期任务自重调度（异常保活、提交被拒停链） |
 | `runAt(location)` | 主线程 | RegionScheduler | `Mili.scheduler().runAt` |
 | `runForEntity(entity)` | 主线程 | EntityScheduler | `Mili.scheduler().forEntity` |
 | `runAsync` / `runAsyncDelayed` | BukkitScheduler 异步 | AsyncScheduler | 统一调度 `runAsyncCancellable` / 延迟 |
@@ -30,6 +30,8 @@ LMili 侧适配 **LMili 26.2**（依赖 `io.github.xucy10:lmili-api:26.2-R0.2`�
 
 - **LMili 26.2**：统一调度在插件加载（loadPlugins）之前就已初始化，STARTUP 与
   POSTWORLD 插件的 `onEnable` 里都能直接用（26.2 已与 26.3 对齐此启动顺序）。
+  平台探测（`Mili.isSupported()`）要在 `onEnable` 里做，不要放在静态初始化或
+  构造器里，否则调度器未注册时会把 LMili 误判为普通 Folia。
 - **Folia**：区域调度器随服务端启动可用，`onEnable` 里可直接调度；没有主线程，
   全局工作走 GlobalRegionScheduler。
 - **Paper / Bukkit**：`onEnable` 在主线程执行，BukkitScheduler 即可用；
@@ -42,7 +44,10 @@ jar 根目录三份齐全，各平台读自己的：
 - `plugin.yml` — Bukkit/Spigot 读；Folia/LMili 也读，`folia-supported: true`
   必填，另带 `mili-supported: true` 标记。
 - `paper-plugin.yml` — Paper 优先读它（存在时忽略 plugin.yml），Bukkit 忽略。
-  name/main/commands 需与 plugin.yml 保持一致。
+  name/main 与 plugin.yml 保持一致；注意 Paper 不从 paper-plugin.yml 的
+  `commands:` 段注册命令（那是 plugin.yml 语法），Paper 上 `/universal` 由
+  `PaperCommandRegistrar` 用 Brigadier 生命周期 API 在代码里注册，
+  Bukkit/Folia/LMili 走 plugin.yml + `getCommand`。
 - `lmili.json` — LMili 读，`id` 为两段小写 `publisher.plugin`；只有通用性插件必须声明
   `"mainClass": "${main}"`（构建时展开为插件主类全限定名），LMili 据此检查调用范围；
   原生 LMili 插件不需要声明 `mainClass`。

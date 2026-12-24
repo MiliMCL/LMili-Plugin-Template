@@ -1,6 +1,7 @@
 package com.example.universalplugin;
 
 import com.example.universalplugin.scheduler.Cancellable;
+import com.example.universalplugin.scheduler.Platform;
 import com.example.universalplugin.scheduler.PlatformDetector;
 import com.example.universalplugin.scheduler.SchedulerAdapter;
 import org.bukkit.command.PluginCommand;
@@ -25,23 +26,46 @@ public final class UniversalPlugin extends JavaPlugin {
         scheduler = PlatformDetector.createAdapter(this);
         getLogger().info("[UniversalPlugin] platform=" + scheduler.platform());
 
+        registerCommand();
+        getServer().getPluginManager().registerEvents(new UniversalListener(this), this);
+
+        // Periodic task through the abstraction, in the global tick
+        // context on every platform: main thread on Bukkit/Paper, global
+        // region tick on Folia and (via the compatibility bridge) LMili.
+        heartbeat = scheduler.runRepeating(
+                () -> getLogger().fine("[UniversalPlugin] heartbeat on " + scheduler.platform()),
+                20L, 20L * 60L);
+
+        getLogger().info("[UniversalPlugin] enabled.");
+    }
+
+    /**
+     * Command registration differs per platform: Paper ignores the
+     * {@code commands:} section of paper-plugin.yml and needs Brigadier
+     * lifecycle registration; Bukkit/Folia/LMili read plugin.yml and use
+     * {@code getCommand}. The Paper registrar is loaded reflectively so
+     * its Paper-only types never break plain Bukkit.
+     */
+    private void registerCommand() {
+        if (scheduler.platform() == Platform.PAPER) {
+            try {
+                Class.forName("com.example.universalplugin.PaperCommandRegistrar")
+                        .getMethod("register", UniversalPlugin.class)
+                        .invoke(null, this);
+                return;
+            } catch (ReflectiveOperationException e) {
+                getLogger().warning("[UniversalPlugin] Paper command registration failed: " + e);
+                // fall through to the Bukkit path as a last resort
+            }
+        }
         PluginCommand command = getCommand("universal");
         if (command != null) {
             UniversalCommand executor = new UniversalCommand(this);
             command.setExecutor(executor);
             command.setTabCompleter(executor);
         } else {
-            getLogger().warning("[UniversalPlugin] command 'universal' not declared");
+            getLogger().warning("[UniversalPlugin] command 'universal' not declared in plugin.yml");
         }
-        getServer().getPluginManager().registerEvents(new UniversalListener(this), this);
-
-        // Periodic task through the abstraction: main thread on
-        // Bukkit/Paper, global region on Folia, unified scheduler on LMili.
-        heartbeat = scheduler.runRepeating(
-                () -> getLogger().fine("[UniversalPlugin] heartbeat on " + scheduler.platform()),
-                20L, 20L * 60L);
-
-        getLogger().info("[UniversalPlugin] enabled.");
     }
 
     @Override

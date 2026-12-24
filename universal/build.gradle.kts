@@ -6,6 +6,11 @@
 //  Platform-specific classes (Folia/LMili adapters) are only loaded after
 //  runtime detection, so the same jar starts on plain Bukkit.
 //
+//  Third-party runtime dependencies: declaring `implementation(...)` does
+//  NOT put them in the jar (the default jar task only packs this project's
+//  classes/resources). Use the Shadow plugin (with relocate) or a manual
+//  fat-jar configuration if you need to ship libraries with the plugin.
+//
 //  Build: ./gradlew jar   (from the repository root wrapper, or copy this
 //  directory out and use any Gradle 9.x + JDK 25)
 // =====================================================================

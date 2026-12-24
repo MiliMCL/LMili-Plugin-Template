@@ -1,6 +1,9 @@
 # Paper descriptor. When this file is present Paper uses it instead of
-# plugin.yml; Bukkit/Spigot ignore it. Keep name/main/commands in sync
-# with plugin.yml.
+# plugin.yml; Bukkit/Spigot ignore it. Keep name/main in sync with
+# plugin.yml. NOTE: Paper does NOT register commands from a `commands:`
+# section here (that is plugin.yml syntax); on Paper the /universal
+# command is registered in code via the Brigadier lifecycle API
+# (see PaperCommandRegistrar).
 name: ${name}
 version: ${version}
 main: ${main}
@@ -8,12 +11,6 @@ api-version: '1.21'
 description: ${name} - universal Bukkit/Paper/Folia/LMili plugin template
 authors:
   - ${publisher}
-
-commands:
-  universal:
-    description: Show the detected platform
-    usage: /universal
-    permission: universal.use
 
 permissions:
   universal.use:

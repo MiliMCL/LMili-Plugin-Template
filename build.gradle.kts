@@ -54,7 +54,9 @@ repositories {
 //  lmili-api 即可写 Bukkit + Folia + LMili 三套 API，不必再单独引 paper-api。
 //
 //  如果需要捆绑第三方运行时依赖（HikariCP、OkHttp 等），把它们声明为
-//  `implementation`，再用下面的 `jar` 任务把它们打进最终产物。
+//  `implementation` 只是让它们参与编译与运行期类路径，并不会自动打进
+//  jar；要随插件分发必须再用 Shadow 插件（可 relocate）或手动配置
+//  fat jar（见下方 jar 任务注释），否则运行时 ClassNotFoundException。
 //
 dependencies {
     compileOnly("io.github.xucy10:lmili-api:26.2-R0.2")
@@ -117,8 +119,10 @@ tasks.processResources {
 //  jar —— 产出可分发的插件 jar
 // ---------------------------------------------------------------
 //  compileOnly 的 lmili-api 不会被打入（运行时由服务端提供）。
-//  启用 `implementation` 依赖后，默认会把它们打进 jar（fat jar），
-//  与经典 Bukkit 插件分发方式一致。
+//  注意：Gradle 默认 jar 任务只打包本项目自己的 classes 与 resources，
+//  `implementation` 依赖不会被自动打进 jar。需要分发第三方依赖时，
+//  用 Shadow 插件（推荐，可 relocate 防冲突）或启用下方注释的 fat jar
+//  配置；两者都不做，运行时就会缺类。
 //
 tasks.jar {
     archiveBaseName.set(project.name)
