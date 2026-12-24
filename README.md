@@ -130,14 +130,34 @@ LMili 不会让整个服务器崩溃，而是：
 ### Q3. 我原本就是 Bukkit 插件，迁移要做哪些事？
 请阅读 [`docs/migration-from-bukkit.md`](docs/migration-from-bukkit.md)。通常只需：
 
-1. 把 `pom.xml` / `build.gradle` 的依赖换成 `io.github.xucy10:lmili-api`
-2. 把代码里 `Bukkit.getScheduler()` 之外的跨实体/跨区块操作换成 `Mili.scheduler()`
-3. 加一份 `lmili.json` 到资源根目录
-4. 在 `plugin.yml` 加 `mili-supported: true`
+1. 把 `pom.xml` / `build.gradle` 的依赖换成 `io.github.xucy10:lmili-api:26.2-R0.2`（`compileOnly`，已发布 Maven Central）
+2. 把跨实体/跨区块操作换成 `Mili.scheduler()` 统一调度，删除自建线程/线程池（LMili 禁止插件自建线程）
+3. 加一份 `lmili.json` 到资源根目录，`id` 用两段小写格式（如 `example.myplugin`）
+4. 在 `plugin.yml` 加 `folia-supported: true` 和 `mili-supported: true`
+5. 用 `./gradlew jar` 构建（本模板没有 shadowJar 任务，`lmili-api` 由服务端提供、不打进 jar）
 
-### Q4. LMili 没启用 RegionTickPool 时，`Mili.scheduler()` 怎么办？
-`Mili.isSupported()` 返回 `false`，`Mili.scheduler()` 返回 no-op 实现。
-所有调用静默 no-op，不会抛异常。所以**无需**额外写降级代码。
+想一份 jar 同时跑 Bukkit / Paper / Folia / LMili，直接用 [`universal/`](universal/README.md) 跨平台模板。
+
+### Q4. 不在 LMili 上运行时，`Mili.scheduler()` 怎么办？
+在非 LMili 服务端上 `Mili.isSupported()` 返回 `false`，`Mili.scheduler()` 返回 no-op 实现，
+调用静默无操作、不抛异常。在 LMili 26.2 上统一调度恒启用（并行 tick 无模式开关），
+不需要为「调度器没开」写降级代码；跨平台插件请用 [`universal/`](universal/README.md) 的调度抽象层。
+
+### Q5. STARTUP 插件能在 `onEnable` 里用统一调度吗？
+能。LMili 26.2 的统一调度器在插件加载（loadPlugins）前完成初始化，
+STARTUP 与 POSTWORLD 插件在 `onEnable` 中即可调用 `Mili.scheduler()`，不存在「太早调用变 no-op」。
+
+### Q6. 能自己开线程/线程池做异步任务吗？
+不能。LMili 是代码级统一调度，禁止插件自建线程/线程池；异步与延迟任务全部走
+`Mili.scheduler()`（跨平台模板走 `SchedulerAdapter`），这样调度域与区域归属才可控。
+
+### Q7. `lmili.json` 的 `id` 怎么写？
+两段小写：`publisher.plugin`（如 `example.myplugin`），严格小写、无空格/中文。
+Addon 用三段 `publisher.plugin.addon` 且 `parent` 指向父插件 id。详见 [`docs/lmili-json-schema.md`](docs/lmili-json-schema.md)。
+
+### Q8. 构建用 shadowJar 还是 jar？
+用 `./gradlew jar`。本模板不配置 shadow 插件，`lmili-api:26.2-R0.2` 是 `compileOnly`、
+由服务端提供，不要打进插件 jar。
 
 ---
 

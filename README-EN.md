@@ -189,46 +189,55 @@ In most cases, the migration involves:
 1. Replace your existing `pom.xml` / `build.gradle` dependency with:
 
    ```text
-   io.github.xucy10:lmili-api
+   io.github.xucy10:lmili-api:26.2-R0.2
    ```
 
-2. Replace cross-entity or cross-region operations that rely on traditional Bukkit scheduling with the appropriate `Mili.scheduler()` APIs.
+   (`compileOnly`, published on Maven Central)
 
-3. Add `lmili.json` to the root of your plugin resources.
+2. Replace cross-entity or cross-region operations with the unified `Mili.scheduler()` APIs, and remove any threads/executors your plugin creates itself (LMili forbids plugin-created threads).
+
+3. Add `lmili.json` to the root of your plugin resources, with a two-segment lowercase `id` (e.g. `example.myplugin`).
 
 4. Add the following to `plugin.yml`:
 
    ```yaml
+   folia-supported: true
    mili-supported: true
    ```
 
+5. Build with `./gradlew jar` (this template has no shadowJar task; `lmili-api` is provided by the server and must not be bundled).
+
+For one jar that runs on Bukkit / Paper / Folia / LMili, use the [`universal/`](universal/README.md) template.
+
 ---
 
-### Q4. What happens if RegionTickPool is disabled in LMili?
+### Q4. What happens to `Mili.scheduler()` when not running on LMili?
 
-If LMili's RegionTickPool is not enabled:
+On a non-LMili server, `Mili.isSupported()` returns `false` and `Mili.scheduler()` returns a no-op implementation; calls are safely ignored without exceptions. On LMili 26.2 the unified scheduler is always enabled (parallel tick has no mode switch), so no fallback for a "disabled scheduler" is needed; cross-platform plugins should use the [`universal/`](universal/README.md) scheduler abstraction.
 
-```java
-Mili.isSupported()
-```
+---
 
-returns:
+### Q5. Can a STARTUP plugin use the unified scheduler in `onEnable`?
 
-```text
-false
-```
+Yes. On LMili 26.2 the unified scheduler is initialised before plugins are loaded (loadPlugins), so both STARTUP and POSTWORLD plugins can call `Mili.scheduler()` directly in `onEnable`.
 
-and:
+---
 
-```java
-Mili.scheduler()
-```
+### Q6. Can my plugin create its own threads or executors?
 
-returns a no-op implementation.
+No. LMili uses code-level unified scheduling and forbids plugin-created threads/executors; route all async and delayed work through `Mili.scheduler()` (or `SchedulerAdapter` in the universal template).
 
-Calls to the scheduler are therefore safely ignored without throwing exceptions.
+---
 
-This means plugins do **not** need to implement additional fallback logic solely for this case.
+### Q7. How should the `lmili.json` `id` be written?
+
+Two lowercase segments: `publisher.plugin` (e.g. `example.myplugin`), strictly lowercase. Addons use three segments `publisher.plugin.addon` with `parent` pointing at the parent plugin id. See [`docs/lmili-json-schema.md`](docs/lmili-json-schema.md).
+
+---
+
+### Q8. Should I build with shadowJar or jar?
+
+Use `./gradlew jar`. This template does not configure the shadow plugin; `lmili-api:26.2-R0.2` is `compileOnly` and provided by the server, so it must not be bundled into the plugin jar.
 
 ---
 

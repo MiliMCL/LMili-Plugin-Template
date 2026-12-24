@@ -245,13 +245,10 @@ addon 自动共享父插件的 SchedulerDomain（即同 region 的任务共享�
 
 ### `Mili.scheduler()` 调用静默 no-op
 
-`Mili.isSupported()` 返回 `false`。可能原因：
-
-- 你不在 LMili 服务端上
-- 服务端 `lmili_config.toml` 里 `experiment.region_tick_pool.enabled` 是 `false`
-- RegionTickPool 初始化失败
-
-请检查服务端日志中是否有 `RegionTickBootstrap.init()` 成功信息。
+`Mili.isSupported()` 返回 `false`。LMili 26.2 统一调度恒启用、且在插件加载（loadPlugins）前
+完成初始化，STARTUP 插件在 `onEnable` 中即可用，不存在「调用太早」或「调度器被配置关掉」。
+出现 no-op 基本只剩一个原因：你不在 LMili 服务端上（跨平台插件请用 `universal/` 模板的调度抽象层）。
+若确在 LMili 上仍 no-op，检查服务端日志中是否有 `RegionTickBootstrap.init()` 成功信息。
 
 ### Folia `getScheduler().run(plugin, task, retired)` 仍可用
 
