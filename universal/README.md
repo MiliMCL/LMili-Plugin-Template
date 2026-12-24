@@ -2,6 +2,7 @@
 
 一份能同时运行在 **Bukkit、Paper、Folia、LMili** 上的插件模板：同一个 jar，
 运行时探测平台，调度统一走 `SchedulerAdapter` 抽象层。
+LMili 侧适配 **LMili 26.2**（依赖 `io.github.xucy10:lmili-api:26.2-R0.2`）。
 
 ## 平台探测与调度映射
 
@@ -27,8 +28,8 @@
 
 ## 启动顺序差异
 
-- **LMili**：统一调度在插件加载（loadPlugins）之前就已初始化，STARTUP 与
-  POSTWORLD 插件的 `onEnable` 里都能直接用。
+- **LMili 26.2**：统一调度在插件加载（loadPlugins）之前就已初始化，STARTUP 与
+  POSTWORLD 插件的 `onEnable` 里都能直接用（26.2 已与 26.3 对齐此启动顺序）。
 - **Folia**：区域调度器随服务端启动可用，`onEnable` 里可直接调度；没有主线程，
   全局工作走 GlobalRegionScheduler。
 - **Paper / Bukkit**：`onEnable` 在主线程执行，BukkitScheduler 即可用；

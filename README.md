@@ -3,6 +3,7 @@
 （[ENGLISH](/README-EN.md)） / （[中文](/README.md)）
 
 > 一键起步的 **LMili** 插件开发模版，大幅减少从 Bukkit 迁移到 LMili 的工作量。
+> 适配 **LMili 26.2**（依赖 `io.github.xucy10:lmili-api:26.2-R0.2`）。
 
 LMili（[MiliMCL/LMili](https://github.com/MiliMCL/LMili)）是基于 Folia 的高性能 Minecraft
 服务端核心。本模版为你准备好了：
@@ -16,8 +17,9 @@ LMili（[MiliMCL/LMili](https://github.com/MiliMCL/LMili)）是基于 Folia 的�
 - ✅ `docs/lmili-json-schema.md` —— `lmili.json` 全字段文档
 - ✅ `docs/lmili-json-examples/` —— 3 种典型场景的合法 JSON 样例
 - ✅ `docs/migration-from-bukkit.md` —— Bukkit → LMili 迁移指南
+- ✅ [`universal/`](universal/README.md) —— 跨平台模板：同一 jar 运行在 Bukkit / Paper / Folia / LMili，运行时探测平台、调度走抽象层
 
-> 调度说明：统一调度器在插件加载前完成初始化，STARTUP 与 POSTWORLD 插件在 `onEnable` 中即可使用 `Mili.scheduler()`；插件禁止自建线程/线程池，全部调度走统一调度。
+> 调度说明（LMili 26.2）：统一调度器在插件加载（loadPlugins）前完成初始化，STARTUP 与 POSTWORLD 插件在 `onEnable` 中即可使用 `Mili.scheduler()`；插件禁止自建线程/线程池，全部调度走统一调度。
 
 ---
 
@@ -64,13 +66,14 @@ plugin-template/
 │   └── resources/
 │       ├── plugin.yml               # 兼容 Bukkit/Paper/Folia/LMili
 │       └── lmili.json               # LMili Plugin Identity System 必需
-└── docs/
-    ├── lmili-json-schema.md         # lmili.json 字段说明
-    ├── lmili-json-examples/
-    │   ├── 01-minimal-plugin.json
-    │   ├── 02-full-plugin.json
-    │   └── 03-addon.json
-    └── migration-from-bukkit.md     # 从 Bukkit 迁移的步骤与常见问题
+├── docs/
+│   ├── lmili-json-schema.md         # lmili.json 字段说明
+│   ├── lmili-json-examples/
+│   │   ├── 01-minimal-plugin.json
+│   │   ├── 02-full-plugin.json
+│   │   └── 03-addon.json
+│   └── migration-from-bukkit.md     # 从 Bukkit 迁移的步骤与常见问题
+└── universal/                       # 跨平台模板（Bukkit/Paper/Folia/LMili 同一 jar，见 universal/README.md）
 ```
 
 ---
