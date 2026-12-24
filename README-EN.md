@@ -228,13 +228,13 @@ No. LMili uses code-level unified scheduling and forbids plugin-created threads/
 
 ### Q7. How should the `lmili.json` `id` be written?
 
-Two lowercase segments: `publisher.plugin` (e.g. `example.myplugin`), strictly lowercase. Addons use three segments `publisher.plugin.addon` with `parent` pointing at the parent plugin id. See [`docs/lmili-json-schema.md`](docs/lmili-json-schema.md).
+The `id` has at least two segments: `publisher.plugin` (e.g. `example.myplugin`), all lowercase. That is all a regular plugin needs. Only an addon adds further segments (e.g. `example.myplugin.market`), and then `parent` must be set to the parent plugin's id — the same id without the last segment (`example.myplugin`). See [`docs/lmili-json-schema.md`](docs/lmili-json-schema.md).
 
 ---
 
 ### Q8. Should I build with shadowJar or jar?
 
-Use `./gradlew jar`. This template does not configure the shadow plugin; `lmili-api:26.2-R0.2` is `compileOnly` and provided by the server, so it must not be bundled into the plugin jar.
+`./gradlew jar` is enough. The template has no third-party runtime dependencies, so there is nothing extra to bundle: its only dependency, `lmili-api:26.2-R0.2`, is `compileOnly` and provided by the server at runtime, so it must not go into the jar. You only need the shadow plugin (with relocation) later, if you add a third-party library that has to ship inside your jar.
 
 ---
 
