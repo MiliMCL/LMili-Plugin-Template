@@ -1,0 +1,25 @@
+# Bukkit / Spigot descriptor. Paper prefers paper-plugin.yml when present;
+# Folia and LMili read this file too (folia-supported is required there).
+name: ${name}
+version: ${version}
+main: ${main}
+api-version: '1.21'
+description: ${name} - universal Bukkit/Paper/Folia/LMili plugin template
+authors:
+  - ${publisher}
+
+commands:
+  universal:
+    description: Show the detected platform
+    usage: /universal
+    permission: universal.use
+
+permissions:
+  universal.use:
+    description: Use /universal
+    default: true
+
+# Required by Folia (and LMili): declares region-thread compatibility.
+folia-supported: true
+# LMili marker: this plugin uses the unified scheduler when on LMili.
+mili-supported: true
