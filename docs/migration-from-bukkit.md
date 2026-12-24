@@ -7,7 +7,7 @@
 ## TL;DR — 最小迁移路径（5 步）
 
 1. **改依赖**：把 `spigot-api` / `paper-api` / `bukkit` 替换为
-   `io.github.xucy10:lmili-api:26.2-R0.1`（`compileOnly` 或 `<scope>provided</scope>`）。
+   `io.github.xucy10:lmili-api:26.2-R0.2`（`compileOnly` 或 `<scope>provided</scope>`）。
 2. **加元数据**：把 `src/main/resources/lmili.json` 加入你的资源目录（参考
    [`docs/lmili-json-examples/`](lmili-json-examples/) 的 3 个示例之一）。
 3. **标记兼容性**：在 `plugin.yml` 加上 `folia-supported: true` 和 `mili-supported: true`。
@@ -19,7 +19,7 @@
 ```diff
 # build.gradle.kts (Gradle Kotlin DSL)
 - compileOnly("org.spigotmc:spigot-api:1.21-R0.1-SNAPSHOT")
-+ compileOnly("io.github.xucy10:lmili-api:26.2-R0.1")
++ compileOnly("io.github.xucy10:lmili-api:26.2-R0.2")
 ```
 
 ```diff
@@ -278,7 +278,7 @@ addon 自动共享父插件的 SchedulerDomain（即同 region 的任务共享�
 
 迁移完成后跑一遍：
 
-- [ ] `./gradlew shadowJar` 产出 `build/libs/<your-plugin>.jar`
+- [ ] `./gradlew jar` 产出 `build/libs/<your-plugin>.jar`
 - [ ] jar 内 `META-INF/MANIFEST.MF` 有 `Main-Class` 字段（即便 Bukkit 不强制，可读性更好）
 - [ ] jar 根目录同时存在 `plugin.yml` 和 `lmili.json`
 - [ ] 把 jar 放进 LMili 服务端 `plugins/` 启动，控制台出现

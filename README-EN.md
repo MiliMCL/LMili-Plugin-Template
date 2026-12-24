@@ -10,10 +10,12 @@
 * ✅ `plugin.yml` compatible with Bukkit / Paper / Folia / LMili, including `folia-supported` and `mili-supported`
 * ✅ Four example Java files: main class, listener, command, and scheduler
 * ✅ Placeholder-based project configuration — change the plugin metadata in `gradle.properties`
-* ✅ `shadowJar` configuration — `lmili-api` is not bundled by default and is provided by the server
+* ✅ `jar` packaging — `lmili-api` is not bundled by default and is provided by the server
 * ✅ `docs/lmili-json-schema.md` — complete documentation for all `lmili.json` fields
 * ✅ `docs/lmili-json-examples/` — three valid JSON examples for common use cases
 * ✅ `docs/migration-from-bukkit.md` — Bukkit → LMili migration guide
+
+> Scheduling: the unified scheduler is initialised before plugins are loaded, so STARTUP and POSTWORLD plugins can use `Mili.scheduler()` directly in `onEnable`. Plugins must not create their own threads/executors.
 
 ---
 
@@ -39,7 +41,7 @@ mv src/main/java/com/example/lmiliplugin/MyLmiliPlugin.java \
 $EDITOR src/main/java/your/package/path/YourPlugin.java
 
 # 5. Build the plugin
-./gradlew shadowJar
+./gradlew jar
 ```
 
 The generated JAR will be located in `build/libs/`.
@@ -53,7 +55,7 @@ Simply place the JAR into the LMili server's `plugins/` directory.
 ```text
 plugin-template/
 ├── build.gradle.kts                 # Gradle configuration
-│                                     # lmili-api 26.2-R0.1, shadowJar,
+│                                     # lmili-api 26.2-R0.2, jar packaging,
 │                                     # and placeholder expansion
 ├── settings.gradle.kts              # Project name
 ├── gradle.properties                # Plugin metadata
@@ -110,7 +112,7 @@ plugin-template/
 ### Build the Plugin
 
 ```bash
-./gradlew shadowJar
+./gradlew jar
 ```
 
 The resulting file should look like:

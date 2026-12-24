@@ -3,7 +3,7 @@
 // =====================================================================
 //
 //  适配目标：LMili 26.2 (基于 Folia) 服务端
-//  依赖坐标：io.github.xucy10:lmili-api:26.2-R0.1
+//  依赖坐标：io.github.xucy10:lmili-api:26.2-R0.2
 //  构建工具：Gradle 9.x + JDK 25（与主仓库一致）
 //
 //  使用方法：
@@ -20,7 +20,7 @@
 //          folia-supported: true
 //          mili-supported: true
 //    - 把 lmili.json 模板放进 src/main/resources/（jar 根目录）
-//    - 把依赖换成 compileOnly("io.github.xucy10:lmili-api:26.2-R0.1")
+//    - 把依赖换成 compileOnly("io.github.xucy10:lmili-api:26.2-R0.2")
 //
 // =====================================================================
 
@@ -41,6 +41,8 @@ java {
 
 repositories {
     mavenCentral()
+    // lmili-api 的部分传递依赖（如 bungeecord-chat）只发布在 PaperMC 仓库
+    maven("https://repo.papermc.io/repository/maven-public/")
 }
 
 // ---------------------------------------------------------------
@@ -55,7 +57,7 @@ repositories {
 //  `implementation`，再用下面的 `jar` 任务把它们打进最终产物。
 //
 dependencies {
-    compileOnly("io.github.xucy10:lmili-api:26.2-R0.1")
+    compileOnly("io.github.xucy10:lmili-api:26.2-R0.2")
 
     // 示例：第三方运行时依赖（按需启用）
     // implementation("com.zaxxer:HikariCP:5.1.0")

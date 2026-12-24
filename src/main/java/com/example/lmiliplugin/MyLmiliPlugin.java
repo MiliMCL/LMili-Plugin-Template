@@ -45,7 +45,7 @@ public final class MyLmiliPlugin extends JavaPlugin {
                     + " detected — enabling suspend-style API");
         } else {
             getLogger().warning("[MyLmiliPlugin] LMili scheduler not available; "
-                    + "falling back to standard Bukkit scheduler");
+                    + "periodic tasks will be skipped");
         }
 
         // ---- 2. Verify plugin.yml declared mili-supported ----
@@ -61,11 +61,10 @@ public final class MyLmiliPlugin extends JavaPlugin {
         registerCommand("mycommand", new MyCommand(this));
         getServer().getPluginManager().registerEvents(new MyListener(this), this);
 
-        // ---- 4. Schedule a recurring task (LMili preferred path) ----
-        // Pattern: prefer Mili.scheduler().forEntity(entity).run(ctx -> {...}).
-        // If you don't have a bound entity, use Bukkit's getServer().getScheduler()
-        // (works on every Bukkit/Paper/Folia/LMili flavour) OR schedule inside an
-        // existing entity's region thread.
+        // ---- 4. Schedule a recurring task on the unified scheduler ----
+        // The unified scheduler is initialised before plugins are loaded, so
+        // it is usable right here in onEnable (STARTUP and POSTWORLD alike).
+        // Never create your own threads/executors in an LMili plugin.
         ModuleBootstrap.startRepeatingTask(this);
 
         getLogger().info("[MyLmiliPlugin] enabled.");

@@ -12,10 +12,12 @@ LMili（[MiliMCL/LMili](https://github.com/MiliMCL/LMili)）是基于 Folia 的�
 - ✅ 兼容 Bukkit/Paper/Folia/LMili 的 `plugin.yml`（含 `folia-supported` / `mili-supported`）
 - ✅ 主类、监听器、命令、定时器 4 个示例 Java 文件
 - ✅ 占位符化构建（`gradle.properties` 改一处即可生成新插件）
-- ✅ shadowJar 配置（默认不打包 `lmili-api`，由服务端提供）
+- ✅ jar 打包配置（默认不打包 `lmili-api`，由服务端提供）
 - ✅ `docs/lmili-json-schema.md` —— `lmili.json` 全字段文档
 - ✅ `docs/lmili-json-examples/` —— 3 种典型场景的合法 JSON 样例
 - ✅ `docs/migration-from-bukkit.md` —— Bukkit → LMili 迁移指南
+
+> 调度说明：统一调度器在插件加载前完成初始化，STARTUP 与 POSTWORLD 插件在 `onEnable` 中即可使用 `Mili.scheduler()`；插件禁止自建线程/线程池，全部调度走统一调度。
 
 ---
 
@@ -38,7 +40,7 @@ mv src/main/java/com/example/lmiliplugin/MyLmiliPlugin.java \
 $EDITOR src/main/java/your/package/path/YourPlugin.java
 
 # 5. 构建（产物在 build/libs/）
-./gradlew shadowJar
+./gradlew jar
 ```
 
 构建产物 `build/libs/*.jar` 直接放进 LMili 服务端的 `plugins/` 目录即可。
@@ -49,7 +51,7 @@ $EDITOR src/main/java/your/package/path/YourPlugin.java
 
 ```
 plugin-template/
-├── build.gradle.kts                 # Gradle 配置（lmili-api 26.2-R0.1、shadowJar、占位符展开）
+├── build.gradle.kts                 # Gradle 配置（lmili-api 26.2-R0.2、jar 打包、占位符展开）
 ├── settings.gradle.kts              # 项目名（改成你的插件名）
 ├── gradle.properties                # 插件元数据（id / name / version / publisher / main）
 ├── .gitignore
@@ -97,7 +99,7 @@ plugin-template/
 ./gradlew test
 
 # 打 jar（产物 build/libs/my-lmili-plugin-1.0.0.jar）
-./gradlew shadowJar
+./gradlew jar
 
 # 部署：把 jar 拷到 LMili 服务端 plugins/ 目录，启动时观察日志
 # 应该看到：

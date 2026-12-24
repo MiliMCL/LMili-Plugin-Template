@@ -38,6 +38,13 @@ softdepend:
 # 在哪些插件之前加载（可选）
 loadbefore: []
 
+# 命令声明（主类 getCommand("mycommand") 依赖此声明，缺失则命令注册失败）
+commands:
+  mycommand:
+    description: Example LMili template command
+    usage: /mycommand [info]
+    permission: myplugin.use
+
 # 权限节点（推荐：所有权限集中在 plugin.yml 声明）
 permissions:
   myplugin.admin:

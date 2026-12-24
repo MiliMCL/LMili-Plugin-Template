@@ -1,55 +1,64 @@
 package com.example.lmiliplugin;
 
+import fun.bm.mili.api.CancellableTask;
 import fun.bm.mili.api.Mili;
-import org.bukkit.Bukkit;
-import org.bukkit.scheduler.BukkitTask;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
+
 /**
- * Centralised task lifecycle: keeps track of timers so {@code onDisable} can
- * cancel everything deterministically.
+ * Centralised task lifecycle on the LMili unified scheduler.
  *
- * <p>This is a tiny, opinionated helper to make migration from Bukkit easy:
- * store every {@link BukkitTask} reference returned by
- * {@link org.bukkit.scheduler.BukkitScheduler} and cancel on disable. There is
- * no magic here — the value is the <em>convention</em>.</p>
+ * <p>LMili plugins must not create their own threads or executors: all
+ * scheduling goes through {@link Mili#scheduler()} (code-level unified
+ * scheduling). The scheduler is initialised before plugins are loaded, so
+ * it is already usable from {@code onEnable} of STARTUP and POSTWORLD
+ * plugins alike.</p>
+ *
+ * <p>The unified scheduler has no repeating-task primitive; a periodic
+ * task is a self-rescheduling delayed task, cancelled via the returned
+ * {@link CancellableTask} plus a stop flag.</p>
  */
 public final class ModuleBootstrap {
 
-    private static final java.util.List<BukkitTask> TASKS = new java.util.concurrent.CopyOnWriteArrayList<>();
+    private static final AtomicBoolean RUNNING = new AtomicBoolean(false);
+    private static volatile CancellableTask pending;
 
     private ModuleBootstrap() {}
 
-    /**
-     * Start a 1-second repeating task on the main server thread. Equivalent to
-     * a Folia main-thread global region; on LMili this runs on whichever
-     * scheduler the global scheduler delegates to.
-     *
-     * <p>If you need per-region execution, bind to an entity via
-     * {@code Mili.scheduler().forEntity(entity).run(ctx -> {...})} instead.</p>
-     */
+    /** Start a 1-second repeating task on the unified scheduler. */
     static void startRepeatingTask(@NotNull final MyLmiliPlugin plugin) {
-        final BukkitTask task = Bukkit.getScheduler().runTaskTimer(plugin, () -> {
-            // Cheap periodic work goes here. Keep it <1ms; offload IO to async.
-            if (Mili.isSupported()) {
-                // Prefer the LMili scheduler API if your plugin binds to entities.
-                // For server-wide ticks, this scheduler is fine.
+        if (!Mili.isSupported()) {
+            plugin.getLogger().warning("[MyLmiliPlugin] LMili scheduler unavailable; periodic task skipped");
+            return;
+        }
+        if (!RUNNING.compareAndSet(false, true)) {
+            return;
+        }
+        scheduleNext(plugin);
+    }
+
+    private static void scheduleNext(@NotNull final MyLmiliPlugin plugin) {
+        pending = Mili.scheduler().runDelayedCancellable(() -> {
+            if (!RUNNING.get()) {
+                return;
             }
-        }, 20L, 20L); // 1s delay, 1s period
-        TASKS.add(task);
+            // Cheap periodic work goes here. This runs off the region tick
+            // threads: do not touch entities/worlds directly. Hop onto an
+            // entity or location via Mili.scheduler().forEntity(entity) /
+            // runAt(location, ctx -> ...) when you need world state.
+            scheduleNext(plugin);
+        }, 1L, TimeUnit.SECONDS);
     }
 
     static void stop(@NotNull final MyLmiliPlugin plugin) {
-        int cancelled = 0;
-        for (final BukkitTask t : TASKS) {
-            if (!t.isCancelled()) {
-                t.cancel();
-                cancelled++;
-            }
+        RUNNING.set(false);
+        final CancellableTask task = pending;
+        pending = null;
+        if (task != null) {
+            task.cancel();
         }
-        TASKS.clear();
-        if (cancelled > 0) {
-            plugin.getLogger().info("[MyLmiliPlugin] cancelled " + cancelled + " task(s)");
-        }
+        plugin.getLogger().info("[MyLmiliPlugin] periodic task stopped");
     }
 }
