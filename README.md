@@ -111,16 +111,12 @@ plugin-template/
 ## 常见问题
 
 ### Q1. 没有 `lmili.json` 能跑吗？
-能。LMili 会回退到 `plugin.yml` 兜底，把插件当成 LEGACY 类型（`legacy.example-myplugin` 命名空间）。
-但你将**失去**：Addon 父子关系、调度域共享、信任等级、未来签名系统准入。
-所以强烈建议带上 `lmili.json`。
+不能。LMili 会在启动阶段直接禁用，除非在配置文件中启用不受支持的禁用 lmili 插件兼容检查
 
 ### Q2. `lmili.json` 字段写错了会怎样？
 LMili 不会让整个服务器崩溃，而是：
 
 1. 解析失败 → 该文件被忽略
-2. 退回 `plugin.yml` 兜底
-3. 你的插件以 `LEGACY` 类型加载，日志里会有一行 warn
 
 详见 [`docs/lmili-json-schema.md`](docs/lmili-json-schema.md)。
 
