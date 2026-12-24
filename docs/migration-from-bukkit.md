@@ -54,19 +54,18 @@ LMili 维护了完整的 Bukkit API 接口（连同 Paper / Folia 扩展），�
 - `org.bukkit.configuration.file.FileConfiguration`
 
 ……都还在（LMili 服务端运行时提供完整的 Bukkit / Paper / Folia API）。
-编译依赖方面，**lmili-api 已拆分为仅 `fun.bm.mili.*` 自有 API**，不再打包
-Paper / Folia / Bukkit，需要按下面组合声明：
+编译依赖方面，自 `26.2-R0.3` 起 **lmili-api 只含 `fun.bm.mili.*` 自有 API**，
+不再打包 Paper / Folia / Bukkit，按下面组合声明：
 
 | 模块 | 来源 | 怎么引入 |
 |------|------|----------|
-| `fun.bm.mili.api.*` | LMili 自有 | `compileOnly("io.github.xucy10:lmili-api:<版本>")` |
-| `org.bukkit.*` | Bukkit / Paper | `compileOnly("io.papermc.paper:paper-api:<版本>")` |
-| Folia 调度接口（通用模板必需） | Folia | `compileOnly("dev.folia:folia-api:<版本>")` |
+| `fun.bm.mili.api.*` | LMili 自有 | `compileOnly("io.github.xucy10:lmili-api:26.2-R0.3")` |
+| `org.bukkit.*` | Bukkit / Paper | `compileOnly("io.papermc.paper:paper-api:26.2.build.135-stable")` |
+| Folia 调度接口（通用模板必需） | Folia | `compileOnly("dev.folia:folia-api:26.2.build.7-beta")` |
 
-> ⚠️ 过渡期（Central 上的 `26.2-R0.2`）：R0.2 仍打包 Paper / Folia API 面，只声明
-> lmili-api 即可；**不要**再额外添加 paper-api / folia-api —— 它们与 R0.2 声明的
-> capability `com.destroystokyo.paper:paper-mojangapi` 冲突，Gradle 会直接拒绝解析
-> （`Cannot select module with conflict on capability ...`）。拆分版本发布后按上表组合。
+> 兼容旧版：`26.2-R0.2` 及更早版本仍打包 Paper/Folia API 面，且其
+> `com.destroystokyo.paper:paper-mojangapi` capability 与 paper-api/folia-api
+> 冲突——如需指向旧版，**只声明 lmili-api**（勿混用）。
 
 ---
 

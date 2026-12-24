@@ -3,7 +3,7 @@
 （[ENGLISH](/README-EN.md)） / （[中文](/README.md)）
 
 > 一键起步的 **LMili** 插件开发模版，大幅减少从 Bukkit 迁移到 LMili 的工作量。
-> 适配 **LMili 26.2**（依赖 `io.github.xucy10:lmili-api:26.2-R0.2`）。
+> 适配 **LMili 26.2**（依赖 `io.github.xucy10:lmili-api:26.2-R0.3` + `paper-api`）。
 
 LMili（[MiliMCL/LMili](https://github.com/MiliMCL/LMili)）是基于 Folia 的高性能 Minecraft
 服务端核心。本模版为你准备好了：
@@ -82,7 +82,7 @@ plugin-template/
 
 | 维度 | 标准 Bukkit 模板 | 本模板（LMili 增强） |
 |------|------------------|----------------------|
-| 依赖 | `spigot-api` 或 `paper-api` | `io.github.xucy10:lmili-api`（compileOnly；R0.2 暂仍内含 Paper/Folia，拆分版发布后需另行声明 `paper-api`） |
+| 依赖 | `spigot-api` 或 `paper-api` | `io.papermc.paper:paper-api` + `io.github.xucy10:lmili-api:26.2-R0.3`（均 compileOnly） |
 | `plugin.yml` 关键字段 | `name / version / main / api-version` | + `folia-supported: true` + `mili-supported: true` |
 | 元数据文件 | 仅 `plugin.yml` | + `lmili.json`（jar 根目录，与 plugin.yml 同级） |
 | 主类 | `extends JavaPlugin` | `extends JavaPlugin` + `Mili.isSupported()` 软检测 |
@@ -123,7 +123,7 @@ LMili 不会让整个服务器崩溃，而是：
 ### Q3. 我原本就是 Bukkit 插件，迁移要做哪些事？
 请阅读 [`docs/migration-from-bukkit.md`](docs/migration-from-bukkit.md)。通常只需：
 
-1. 把 `pom.xml` / `build.gradle` 的依赖换成 `io.github.xucy10:lmili-api:26.2-R0.2`（`compileOnly`，已发布 Maven Central）。过渡期内它仍内含 Paper API 面，**不要**再额外声明 `paper-api` / `folia-api`（capability 冲突）；拆分版本发布后改为 `paper-api` + `lmili-api` 组合
+1. 把 `pom.xml` / `build.gradle` 的依赖换为 `compileOnly("io.github.xucy10:lmili-api:26.2-R0.3")` 与 `compileOnly("io.papermc.paper:paper-api:<26.2 系列版本>")`（R0.3 起 lmili-api 仅含 `fun.bm.mili.*` 自有 API，Bukkit/Paper 类型由 paper-api 提供；R0.2 及更早仍可只写 lmili-api）
 2. 把跨实体/跨区块操作换成 `Mili.scheduler()` 统一调度，删除自建线程/线程池（LMili 禁止插件自建线程）
 3. 加一份 `lmili.json` 到资源根目录，`id` 用两段小写格式（如 `example.myplugin`）
 4. 在 `plugin.yml` 加 `folia-supported: true` 和 `mili-supported: true`

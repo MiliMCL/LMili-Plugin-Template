@@ -87,7 +87,7 @@ plugin-template/
 
 | Aspect                  | Standard Bukkit Template                  | LMili Enhanced Template                                                            |
 | ----------------------- | ----------------------------------------- | ---------------------------------------------------------------------------------- |
-| Dependency              | `spigot-api` or `paper-api`               | `io.github.xucy10:lmili-api` (compileOnly; R0.2 still bundles Paper/Folia — declare `paper-api` separately once the split release is out) |
+| Dependency              | `spigot-api` or `paper-api`               | `io.papermc.paper:paper-api` + `io.github.xucy10:lmili-api:26.2-R0.3` (both compileOnly) |
 | `plugin.yml`            | `name / version / main / api-version`     | + `folia-supported: true` + `mili-supported: true`                                 |
 | Metadata                | `plugin.yml` only                         | + `lmili.json` at the JAR root                                                     |
 | Main class              | `extends JavaPlugin`                      | `extends JavaPlugin` + optional `Mili.isSupported()` detection                     |

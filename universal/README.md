@@ -54,23 +54,21 @@ jar 根目录三份齐全，各平台读自己的：
 
 ## 构建
 
-依赖均为 compileOnly，运行时由各平台服务端提供。**lmili-api 已拆分为仅
-`fun.bm.mili.*` 自有 API**，不再打包 Paper / Folia / Bukkit，插件需自行声明服务端
-API 依赖（三者互不冲突，可安全并存）：
+依赖均为 compileOnly，运行时由各平台服务端提供。自 **`26.2-R0.3`** 起
+`lmili-api` 只含 `fun.bm.mili.*` 自有 API，不再打包 Paper / Folia / Bukkit，
+按下面三件套声明（互不冲突，可安全并存）：
 
 ```kotlin
 dependencies {
-    compileOnly("io.papermc.paper:paper-api:<版本>")    // org.bukkit / Paper 类型
-    compileOnly("dev.folia:folia-api:<版本>")            // Folia 调度接口（本模板必需）
-    compileOnly("io.github.xucy10:lmili-api:<新版本>")   // Mili 自有 API（Mili.scheduler() 等）
+    compileOnly("io.papermc.paper:paper-api:26.2.build.135-stable") // org.bukkit / Paper 类型
+    compileOnly("dev.folia:folia-api:26.2.build.7-beta")            // Folia 调度接口（本模板必需）
+    compileOnly("io.github.xucy10:lmili-api:26.2-R0.3")              // Mili 自有 API（Mili.scheduler() 等）
 }
 ```
 
-> ⚠️ 过渡期（Central 上的 `26.2-R0.2`）：R0.2 仍打包 Paper / Folia API 面，且声明
-> capability `com.destroystokyo.paper:paper-mojangapi`，与 paper-api / folia-api
-> 并存会被 Gradle 直接拒绝解析（`Cannot select module with conflict on capability
-> ...`）。因此 `build.gradle.kts` 暂时**只声明 lmili-api**，不要手动添加
-> paper-api / folia-api；待拆分版本发布后再切换为上面的三件套。
+> 兼容旧版：`26.2-R0.2` 及更早版本仍打包 Paper/Folia API 面，且其
+> `paper-mojangapi` capability 与 paper-api/folia-api 冲突——如需指向旧版，
+> **只声明 lmili-api** 即可（不要在同一个依赖块里混用）。
 
 ```bash
 ./gradlew jar   # 仓库根目录的 wrapper，或把 universal/ 拷出去用 Gradle 9.x + JDK 25

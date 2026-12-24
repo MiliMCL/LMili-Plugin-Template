@@ -34,20 +34,18 @@ repositories {
 }
 
 dependencies {
-    // 只声明 lmili-api（过渡期：26.2-R0.2 仍打包 Paper / Folia / Bukkit API 面，
-    // 通用模板所需的 org.bukkit、threadedregions.scheduler、brigadier、lifecycle
-    // 等类型都能从中解析）。
+    // lmili-api 自 26.2-R0.3 起只含 fun.bm.mili.* 自有 API，不再打包
+    // Paper / Folia / Bukkit；通用模板所需的服务端 API 类型需自行声明：
+    //   - paper-api：org.bukkit / Paper 类型（brigadier、plugin.lifecycle…）
+    //   - folia-api：GlobalRegionScheduler / RegionScheduler / AsyncScheduler
+    //     等 Folia 调度接口（SchedulerAdapter 直接使用）
+    // 三者互不冲突，可安全并存。
     //
-    // ⚠️ 不要再额外添加 io.papermc.paper:paper-api 或 dev.folia:folia-api：
-    // 两者都声明 capability com.destroystokyo.paper:paper-mojangapi，与 lmili-api
-    // R0.2 声明的同名 capability 冲突，Gradle 会直接拒绝解析
-    // （Cannot select module with conflict on capability ...）。
-    //
-    // 后续版本（lmili-api 拆分为仅 fun.bm/mili.* 之后）请改为同时声明：
-    //   compileOnly("io.papermc.paper:paper-api:...")      // Bukkit/Paper 类型
-    //   compileOnly("dev.folia:folia-api:...")              // 本模板还需 Folia 调度接口
-    //   compileOnly("io.github.xucy10:lmili-api:<新版本>")   // Mili 自有 API
-    compileOnly("io.github.xucy10:lmili-api:26.2-R0.2")
+    // （R0.2 及更早版本仍打包 Paper/Folia API 面，且与 paper-api/folia-api 的
+    //  paper-mojangapi capability 冲突——若需兼容旧版，只声明 lmili-api。）
+    compileOnly("io.github.xucy10:lmili-api:26.2-R0.3")
+    compileOnly("io.papermc.paper:paper-api:26.2.build.135-stable")
+    compileOnly("dev.folia:folia-api:26.2.build.7-beta")
 
     testImplementation("org.junit.jupiter:junit-jupiter:5.10.2")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")

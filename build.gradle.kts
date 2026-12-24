@@ -49,18 +49,11 @@ repositories {
 //  依赖
 // ---------------------------------------------------------------
 //
-//  lmili-api 使用 compileOnly（运行时由服务端提供）。
-//
-//  ⚠️ 过渡期说明（当前已发布的 26.2-R0.2）：lmili-api 目前仍打包 Paper /
-//  Folia / Bukkit API 面，因此这里**只声明 lmili-api 即可**，不要再加
-//  paper-api / folia-api —— 它们与 lmili-api 声明的 paper-mojangapi
-//  capability 冲突，Gradle 会直接拒绝解析。
-//
-//  后续版本（lmili-api 拆分为仅 fun.bm.mili.* 之后）：请改为同时声明
-//    compileOnly("io.papermc.paper:paper-api:...")        // Bukkit/Paper 类型
-//    compileOnly("dev.folia:folia-api:...")                // 通用/Folia 调度接口
-//    compileOnly("io.github.xucy10:lmili-api:<新版本>")     // Mili 自有 API
-//  届时 lmili-api 不再自带 Paper 类型，必须由上面两者提供。
+//  lmili-api（compileOnly，运行时由服务端提供）自 26.2-R0.3 起只含
+//  fun.bm.mili.* 自有 API，不再打包 / 传递 Paper / Folia / Bukkit。
+//  因此这里显式声明 paper-api 提供 org.bukkit 类型，lmili-api 提供 Mili API。
+//  （R0.2 及更早版本仍打包 Paper API 面，且其 paper-mojangapi capability 与
+//  paper-api 冲突——若需兼容旧版，只声明 lmili-api 即可。）
 //
 //  如果需要捆绑第三方运行时依赖（HikariCP、OkHttp 等），把它们声明为
 //  `implementation` 只是让它们参与编译与运行期类路径，并不会自动打进
@@ -68,7 +61,8 @@ repositories {
 //  fat jar（见下方 jar 任务注释），否则运行时 ClassNotFoundException。
 //
 dependencies {
-    compileOnly("io.github.xucy10:lmili-api:26.2-R0.2")
+    compileOnly("io.github.xucy10:lmili-api:26.2-R0.3")
+    compileOnly("io.papermc.paper:paper-api:26.2.build.135-stable")
 
     // 示例：第三方运行时依赖（按需启用）
     // implementation("com.zaxxer:HikariCP:5.1.0")
