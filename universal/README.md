@@ -43,7 +43,9 @@ jar 根目录三份齐全，各平台读自己的：
   必填，另带 `mili-supported: true` 标记。
 - `paper-plugin.yml` — Paper 优先读它（存在时忽略 plugin.yml），Bukkit 忽略。
   name/main/commands 需与 plugin.yml 保持一致。
-- `lmili.json` — LMili 读，`id` 为两段小写 `publisher.plugin`。
+- `lmili.json` — LMili 读，`id` 为两段小写 `publisher.plugin`；只有通用性插件必须声明
+  `"mainClass": "${main}"`（构建时展开为插件主类全限定名），LMili 据此检查调用范围；
+  原生 LMili 插件不需要声明 `mainClass`。
 
 ## 构建
 

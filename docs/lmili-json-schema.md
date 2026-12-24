@@ -24,6 +24,7 @@
 | `parent`       | addon 必填 | string | 规范 ID | — | addon 的父插件 ID |
 | `dependencies` | ❌ | string[] | 任意字符串列表 | `[]` | 依赖的 addon id 列表 |
 | `trust`        | ❌ | string | `UNKNOWN` \| `LOCAL` \| `RESTRICTED` | `UNKNOWN` | 信任等级（运行时不会自动提升到 VERIFIED） |
+| `mainClass`    | 仅通用插件必填 | string \| string[] | 全限定类名 / 类名数组 / `"all"` | — | 通用性插件的主类声明，LMili 据此检查调用范围；`"all"` 为全量校验。原生 LMili 插件不需要声明 |
 
 ---
 
@@ -158,6 +159,19 @@ addon 关系、调度域共享、信任标识等能力。
   "type":         "plugin",
   "dependencies": [],
   "trust":        "LOCAL"
+}
+```
+
+通用性插件（同一 jar 跑 Bukkit/Paper/Folia/LMili）在此基础上还要声明主类，
+供 LMili 检查调用范围；原生 LMili 插件不需要：
+
+```json
+{
+  "id":        "example.myplugin",
+  "name":      "MyUniversalPlugin",
+  "version":   "1.0.0",
+  "publisher": "example",
+  "mainClass": "com.example.MyUniversalPlugin"
 }
 ```
 

@@ -152,6 +152,9 @@ STARTUP 与 POSTWORLD 插件在 `onEnable` 中即可调用 `Mili.scheduler()`，
 `id` 至少两段：`publisher.plugin`（如 `example.myplugin`），全小写、无空格/中文。
 普通插件写这两段就够了。只有 addon 才在后面再加段（如 `example.myplugin.market`），
 并且必须把 `parent` 写成父插件的 id（即去掉最后一段的 `example.myplugin`）。
+只有通用性插件（同一 jar 跑 Bukkit/Paper/Folia/LMili）还需要在 `lmili.json` 里声明主类：
+`"mainClass": "com.example.MyPlugin"`（全限定类名，也可写类名数组，`"all"` 表示全量校验），
+LMili 据此检查插件的调用范围；原生 LMili 插件不需要声明 `mainClass`。
 详见 [`docs/lmili-json-schema.md`](docs/lmili-json-schema.md)。
 
 ### Q8. 构建用 shadowJar 还是 jar？

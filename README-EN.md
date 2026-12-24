@@ -228,7 +228,7 @@ No. LMili uses code-level unified scheduling and forbids plugin-created threads/
 
 ### Q7. How should the `lmili.json` `id` be written?
 
-The `id` has at least two segments: `publisher.plugin` (e.g. `example.myplugin`), all lowercase. That is all a regular plugin needs. Only an addon adds further segments (e.g. `example.myplugin.market`), and then `parent` must be set to the parent plugin's id — the same id without the last segment (`example.myplugin`). See [`docs/lmili-json-schema.md`](docs/lmili-json-schema.md).
+The `id` has at least two segments: `publisher.plugin` (e.g. `example.myplugin`), all lowercase. That is all a regular plugin needs. Only an addon adds further segments (e.g. `example.myplugin.market`), and then `parent` must be set to the parent plugin's id — the same id without the last segment (`example.myplugin`). Only a universal plugin (one jar for Bukkit/Paper/Folia/LMili) must also declare its main class in `lmili.json`: `"mainClass": "com.example.MyPlugin"` (fully-qualified class name; an array of class names also works, and `"all"` means full checking). LMili uses it to check the plugin's call scope. A native LMili plugin does not need to declare `mainClass`. See [`docs/lmili-json-schema.md`](docs/lmili-json-schema.md).
 
 ---
 

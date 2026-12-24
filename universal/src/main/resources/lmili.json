@@ -1,1 +1,1 @@
-{"dependencies":[],"id":"${id}","name":"${name}","publisher":"${publisher}","trust":"LOCAL","type":"plugin","version":"${version}"}
+{"dependencies":[],"id":"${id}","name":"${name}","publisher":"${publisher}","trust":"LOCAL","type":"plugin","version":"${version}","mainClass":"${main}"}
