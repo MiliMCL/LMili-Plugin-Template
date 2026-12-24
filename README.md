@@ -148,14 +148,14 @@ STARTUP 与 POSTWORLD 插件在 `onEnable` 中即可调用 `Mili.scheduler()`，
 不能。LMili 是代码级统一调度，禁止插件自建线程/线程池；异步与延迟任务全部走
 `Mili.scheduler()`（跨平台模板走 `SchedulerAdapter`），这样调度域与区域归属才可控。
 
-### Q7. `lmili.json` 的 `id` 怎么写？
+### Q7. `lmili.json` **的** `id` 怎么写？
 `id` 至少两段：`publisher.plugin`（如 `example.myplugin`），全小写、无空格/中文。
 普通插件写这两段就够了。只有 addon 才在后面再加段（如 `example.myplugin.market`），
 并且必须把 `parent` 写成父插件的 id（即去掉最后一段的 `example.myplugin`）。
 详见 [`docs/lmili-json-schema.md`](docs/lmili-json-schema.md)。
 
 ### Q8. 构建用 shadowJar 还是 jar？
-用 `./gradlew jar` 就够了。原因是本模板没有第三方运行时依赖，没什么需要打包进 jar：
+用`./gradlew jar` 就够了。原因是本模板没有第三方运行时依赖，没什么需要打包进 jar：
 唯一的依赖 `lmili-api:26.2-R0.2` 是 `compileOnly`，运行时由服务端提供，本来就不该打进去。
 等以后你加了第三方库、需要把库一起打进 jar 时，才需要上 shadow 插件并做 relocate。
 
