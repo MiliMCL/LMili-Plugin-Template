@@ -7,7 +7,10 @@
 ## TL;DR — 最小迁移路径（5 步）
 
 1. **改依赖**：把 `spigot-api` / `paper-api` / `bukkit` 替换为
-   `io.github.xucy10:lmili-api:26.2-R0.2`（`compileOnly` 或 `<scope>provided</scope>`）。
+   `io.github.xucy10:lmili-api:<版本>`（`compileOnly` 或 `<scope>provided</scope>`）；
+   若用拆分版（`26.2-R0.3` 起 / `26.3-R0.4` 起），还需同时声明 `paper-api`
+   （纯 Bukkit/Paper）或 `folia-api`（通用/Folia 调度接口）。旧版（≤R0.2）仍内置
+   Paper/Folia/Bukkit，只写 lmili-api 即可。
 2. **加元数据**：把 `src/main/resources/lmili.json` 加入你的资源目录（参考
    [`docs/lmili-json-examples/`](lmili-json-examples/) 的 3 个示例之一）。
 3. **标记兼容性**：在 `plugin.yml` 加上 `folia-supported: true` 和 `mili-supported: true`。
@@ -17,10 +20,14 @@
 5. **可选升级**：把需要跨区/延迟执行的关键路径升级到 `Mili.scheduler()` API，享受
    virtual thread 挂起式调度。
 
-```diff
-# build.gradle.kts (Gradle Kotlin DSL)
-- compileOnly("org.spigotmc:spigot-api:1.21-R0.1-SNAPSHOT")
-+ compileOnly("io.github.xucy10:lmili-api:26.2-R0.2")
+```kotlin
+// build.gradle.kts —— 拆分版（26.2-R0.3 / 26.3-R0.4 起）
+compileOnly("io.github.xucy10:lmili-api:26.2-R0.3")
+compileOnly("io.papermc.paper:paper-api:26.2.build.135-stable")
+
+// 旧版（≤26.2-R0.2、≤26.3-R0.2）：lmili-api 已含 Paper/Folia/Bukkit，只声明它即可，
+// 不要再叠加 paper-api/folia-api（capability 冲突）。
+// ⚠️ 26.3-R0.3 是误发的 26.2 内容，勿用。
 ```
 
 ```diff
@@ -54,17 +61,20 @@ LMili 维护了完整的 Bukkit API 接口（连同 Paper / Folia 扩展），�
 - `org.bukkit.configuration.file.FileConfiguration`
 
 ……都还在（LMili 服务端运行时提供完整的 Bukkit / Paper / Folia API）。
-编译依赖方面，自 `26.2-R0.3` 起 **lmili-api 只含 `fun.bm.mili.*` 自有 API**，
-不再打包 Paper / Folia / Bukkit，按下面组合声明：
+编译依赖方面，自 **`26.2-R0.3`（26.2 线）/ `26.3-R0.4`（26.3 线）** 起
+**lmili-api 只含 `fun.bm.mili.*` 自有 API**，不再打包 Paper / Folia / Bukkit，
+按下面组合声明：
 
 | 模块 | 来源 | 怎么引入 |
 |------|------|----------|
-| `fun.bm.mili.api.*` | LMili 自有 | `compileOnly("io.github.xucy10:lmili-api:26.2-R0.3")` |
+| `fun.bm.mili.api.*` | LMili 自有 | `compileOnly("io.github.xucy10:lmili-api:<对应线拆分版>")` |
 | `org.bukkit.*` 与全部 Paper / Folia API（含调度接口） | Paper + Folia | `compileOnly("dev.folia:folia-api:26.2.build.7-beta")`（自包含，勿再叠加 paper-api：两者 `org.spigotmc:spigot-api` capability 冲突） |
 
-> 兼容旧版：`26.2-R0.2` 及更早版本仍打包 Paper/Folia API 面，且其
+> 兼容旧版：`26.2-R0.2` 及更早、`26.3-R0.2` 仍打包 Paper/Folia API 面，且其
 > `com.destroystokyo.paper:paper-mojangapi` capability 与 folia-api
 > 冲突——如需指向旧版，**只声明 lmili-api**（勿混用）。
+> `26.3-R0.3` 为误发（内容是 26.2 的拆分版，缺 26.3 特有的 content tick /
+> BlockScheduler 等），请勿在新项目使用。
 
 ---
 

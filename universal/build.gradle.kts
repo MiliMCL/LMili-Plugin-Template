@@ -34,7 +34,7 @@ repositories {
 }
 
 dependencies {
-    // lmili-api 自 26.2-R0.3 起只含 fun.bm.mili.* 自有 API，不再打包
+    // lmili-api 自 26.2-R0.3（26.3 线为 R0.4）起只含 fun.bm.mili.* 自有 API，不再打包
     // Paper / Folia / Bukkit，需要自行声明服务端 API：
     //   dev.folia:folia-api 是自包含的完整 API 面（org.bukkit、io/papermc.paper.**、
     //   GlobalRegionScheduler 等 Folia 调度接口都在其中），本模板只需这一个坐标。
@@ -44,7 +44,8 @@ dependencies {
     // （Cannot select module with conflict on capability ...）。
     //
     // （lmili-api R0.2 及更早版本仍打包 Paper/Folia API 面，且其
-    //  paper-mojangapi capability 与 folia-api 冲突——兼容旧版请只声明 lmili-api。）
+    //  paper-mojangapi capability 与 folia-api 冲突——兼容旧版请只声明 lmili-api；
+    //  26.3-R0.3 为误发（内容是 26.2 拆分版），勿用。）
     compileOnly("io.github.xucy10:lmili-api:26.2-R0.3")
     compileOnly("dev.folia:folia-api:26.2.build.7-beta")
 

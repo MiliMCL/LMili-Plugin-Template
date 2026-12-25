@@ -56,8 +56,8 @@ Simply place the JAR into the LMili server's `plugins/` directory.
 ```text
 plugin-template/
 ├── build.gradle.kts                 # Gradle configuration
-│                                     # lmili-api 26.2-R0.2, jar packaging,
-│                                     # and placeholder expansion
+│                                     # paper-api + lmili-api 26.2-R0.3,
+│                                     # jar packaging, placeholder expansion
 ├── settings.gradle.kts              # Project name
 ├── gradle.properties                # Plugin metadata
 │                                     # id / name / version / publisher / main
@@ -183,13 +183,18 @@ See [`docs/migration-from-bukkit.md`](docs/migration-from-bukkit.md).
 
 In most cases, the migration involves:
 
-1. Replace your existing `pom.xml` / `build.gradle` dependency with:
+1. Replace your existing `pom.xml` / `build.gradle` dependencies with:
 
-   ```text
-   io.github.xucy10:lmili-api:26.2-R0.2
+   ```kotlin
+   compileOnly("io.github.xucy10:lmili-api:26.2-R0.3")      // split releases: 26.2-R0.3 / 26.3-R0.4+
+   compileOnly("io.papermc.paper:paper-api:<same MC line>") // Bukkit/Paper types
    ```
 
-   (`compileOnly`, published on Maven Central)
+   Since `26.2-R0.3` (and `26.3-R0.4` on the 26.3 line) lmili-api only ships
+   `fun.bm.mili.*`; declare `paper-api` alongside. Older versions
+   (`<=26.2-R0.2`, `26.3-R0.2`) still bundle Paper/Folia/Bukkit — declare only
+   lmili-api there, never together with paper-api (capability conflict).
+   Avoid `26.3-R0.3`: a misfired release containing the 26.2 API.
 
 2. Replace cross-entity or cross-region operations with the unified `Mili.scheduler()` APIs, and remove any threads/executors your plugin creates itself (LMili forbids plugin-created threads).
 
@@ -234,7 +239,7 @@ The `id` has at least two segments: `publisher.plugin` (e.g. `example.myplugin`)
 
 ### Q8. Should I build with shadowJar or jar?
 
-`./gradlew jar` is enough. The template has no third-party runtime dependencies, so there is nothing extra to bundle: its only dependency, `lmili-api:26.2-R0.2`, is `compileOnly` and provided by the server at runtime, so it must not go into the jar. You only need the shadow plugin (with relocation) later, if you add a third-party library that has to ship inside your jar.
+`./gradlew jar` is enough. The template has no third-party runtime dependencies, so there is nothing extra to bundle: both `paper-api` and `lmili-api` (split releases from `26.2-R0.3` / `26.3-R0.4`) are `compileOnly` and provided by the server at runtime, so they must not go into the jar. You only need the shadow plugin (with relocation) later, if you add a third-party library that has to ship inside your jar.
 
 ---
 

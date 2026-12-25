@@ -53,7 +53,7 @@ $EDITOR src/main/java/your/package/path/YourPlugin.java
 
 ```
 plugin-template/
-├── build.gradle.kts                 # Gradle 配置（lmili-api 26.2-R0.2、jar 打包、占位符展开）
+├── build.gradle.kts                 # Gradle 配置（paper-api + lmili-api 26.2-R0.3、jar 打包、占位符展开）
 ├── settings.gradle.kts              # 项目名（改成你的插件名）
 ├── gradle.properties                # 插件元数据（id / name / version / publisher / main）
 ├── .gitignore
@@ -123,7 +123,7 @@ LMili 不会让整个服务器崩溃，而是：
 ### Q3. 我原本就是 Bukkit 插件，迁移要做哪些事？
 请阅读 [`docs/migration-from-bukkit.md`](docs/migration-from-bukkit.md)。通常只需：
 
-1. 把 `pom.xml` / `build.gradle` 的依赖换为 `compileOnly("io.github.xucy10:lmili-api:26.2-R0.3")` 与 `compileOnly("io.papermc.paper:paper-api:<26.2 系列版本>")`（R0.3 起 lmili-api 仅含 `fun.bm.mili.*` 自有 API，Bukkit/Paper 类型由 paper-api 提供；R0.2 及更早仍可只写 lmili-api）
+1. 拆分版（`26.2-R0.3` 起 / `26.3-R0.4` 起）：声明 `compileOnly("io.github.xucy10:lmili-api:<对应线拆分版>")` 与 `compileOnly("io.papermc.paper:paper-api:<同 MC 线版本>")`——此版本起 lmili-api 仅含 `fun.bm.mili.*` 自有 API，Bukkit/Paper 类型由 paper-api 提供。旧版（`26.2-R0.2` 及更早、`26.3-R0.2`）仍内置 Paper/Folia/Bukkit 面，**只写 lmili-api** 即可，不要再加 paper-api（capability 冲突）；注意 `26.3-R0.3` 是误发的 26.2 内容，勿用
 2. 把跨实体/跨区块操作换成 `Mili.scheduler()` 统一调度，删除自建线程/线程池（LMili 禁止插件自建线程）
 3. 加一份 `lmili.json` 到资源根目录，`id` 用两段小写格式（如 `example.myplugin`）
 4. 在 `plugin.yml` 加 `folia-supported: true` 和 `mili-supported: true`
@@ -155,7 +155,8 @@ LMili 据此检查插件的调用范围；原生 LMili 插件不需要声明 `ma
 
 ### Q8. 构建用 shadowJar 还是 jar？
 用`./gradlew jar` 就够了。原因是本模板没有第三方运行时依赖，没什么需要打包进 jar：
-唯一的依赖 `lmili-api:26.2-R0.2` 是 `compileOnly`，运行时由服务端提供，本来就不该打进去。
+`paper-api` 与 `lmili-api`（26.2-R0.3 / 26.3-R0.4 起的拆分版）都是 `compileOnly`，
+运行时由服务端提供，本来就不该打进去。
 等以后你加了第三方库、需要把库一起打进 jar 时，才需要上 shadow 插件并做 relocate。
 
 ---

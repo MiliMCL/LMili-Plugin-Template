@@ -54,9 +54,9 @@ jar 根目录三份齐全，各平台读自己的：
 
 ## 构建
 
-依赖均为 compileOnly，运行时由各平台服务端提供。自 **`26.2-R0.3`** 起
-`lmili-api` 只含 `fun.bm.mili.*` 自有 API，不再打包 Paper / Folia / Bukkit，
-按下面两件套声明：
+依赖均为 compileOnly，运行时由各平台服务端提供。**lmili-api 自
+`26.2-R0.3`（26.2 线）/ `26.3-R0.4`（26.3 线）起只含 `fun.bm.mili.*` 自有 API**，
+不再打包 Paper / Folia / Bukkit，按下面两件套声明：
 
 ```kotlin
 dependencies {
@@ -71,9 +71,17 @@ dependencies {
 > `org.spigotmc:spigot-api`，同块混用会被 Gradle 拒绝解析
 > （`Cannot select module with conflict on capability ...`）。
 
-> 兼容旧版：`26.2-R0.2` 及更早版本仍打包 Paper/Folia API 面，且其
-> `paper-mojangapi` capability 与 folia-api 冲突——如需指向旧版，
-> **只声明 lmili-api** 即可（不要在同一个依赖块里混用）。
+**版本分界**（lmili-api 何时需要搭配 folia-api / paper-api）：
+
+| lmili-api 版本 | 结构 | 怎么引 |
+|---|---|---|
+| `26.2-R0.3`、`26.3-R0.4` 及以后 | 仅 `fun.bm.mili.*` | 按上面的两件套（本模板） |
+| `26.2-R0.2` 及更早、`26.3-R0.2` | 仍打包 Paper/Folia/Bukkit 面 | **只声明 lmili-api**，不要再加 folia-api/paper-api（capability 冲突） |
+| `26.3-R0.3` | ⚠️ 误发：内容为 26.2 拆分版（缺 26.3 特有的 content tick / BlockScheduler 等），勿在新项目使用，建议改用 `26.3-R0.4` | — |
+
+> 提示：拆分版的起始号两条线不同（26.2 线首个拆分版是 R0.3；26.3 线因 R0.3 被占用，
+> 首个正确拆分版是 R0.4）。判断标准看**结构**而非号段：`jar` 约 240KB、只含
+> `fun/bm/mili/**` 的才是拆分版。
 
 ```bash
 ./gradlew jar   # 仓库根目录的 wrapper，或把 universal/ 拷出去用 Gradle 9.x + JDK 25

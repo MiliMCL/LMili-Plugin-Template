@@ -2,8 +2,9 @@
 //  LMili Plugin Template — Gradle (Kotlin DSL) build script
 // =====================================================================
 //
-//  适配目标：LMili 26.2 (基于 Folia) 服务端
-//  依赖坐标：io.github.xucy10:lmili-api:26.2-R0.2
+//  适配目标：LMili 26.2 / 26.3 (基于 Folia) 服务端
+//  依赖坐标：io.papermc.paper:paper-api + io.github.xucy10:lmili-api
+//            （拆分版：26.2 线自 R0.3、26.3 线自 R0.4 起，lmili-api 仅含 fun.bm.mili.*）
 //  构建工具：Gradle 9.x + JDK 25（与主仓库一致）
 //
 //  使用方法：
@@ -20,7 +21,11 @@
 //          folia-supported: true
 //          mili-supported: true
 //    - 把 lmili.json 模板放进 src/main/resources/（jar 根目录）
-//    - 把依赖换成 compileOnly("io.github.xucy10:lmili-api:26.2-R0.2")
+//    - 拆分版（26.2-R0.3 起 / 26.3-R0.4 起）：
+//        compileOnly("io.github.xucy10:lmili-api:<版本>")
+//        compileOnly("io.papermc.paper:paper-api:<同 MC 线版本>")
+//      旧版（≤26.2-R0.2 等）lmili-api 已内置 Paper API 面，只声明 lmili-api 即可；
+//      26.3-R0.3 为误发版本，勿用
 //
 // =====================================================================
 
@@ -49,11 +54,11 @@ repositories {
 //  依赖
 // ---------------------------------------------------------------
 //
-//  lmili-api（compileOnly，运行时由服务端提供）自 26.2-R0.3 起只含
-//  fun.bm.mili.* 自有 API，不再打包 / 传递 Paper / Folia / Bukkit。
+//  lmili-api（compileOnly，运行时由服务端提供）自 26.2-R0.3（26.3 线为 R0.4）
+//  起只含 fun.bm.mili.* 自有 API，不再打包 / 传递 Paper / Folia / Bukkit。
 //  因此这里显式声明 paper-api 提供 org.bukkit 类型，lmili-api 提供 Mili API。
 //  （R0.2 及更早版本仍打包 Paper API 面，且其 paper-mojangapi capability 与
-//  paper-api 冲突——若需兼容旧版，只声明 lmili-api 即可。）
+//  paper-api 冲突——若需兼容旧版，只声明 lmili-api 即可；26.3-R0.3 为误发，勿用。）
 //
 //  如果需要捆绑第三方运行时依赖（HikariCP、OkHttp 等），把它们声明为
 //  `implementation` 只是让它们参与编译与运行期类路径，并不会自动打进
