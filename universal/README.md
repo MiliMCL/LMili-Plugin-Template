@@ -56,18 +56,23 @@ jar 根目录三份齐全，各平台读自己的：
 
 依赖均为 compileOnly，运行时由各平台服务端提供。自 **`26.2-R0.3`** 起
 `lmili-api` 只含 `fun.bm.mili.*` 自有 API，不再打包 Paper / Folia / Bukkit，
-按下面三件套声明（互不冲突，可安全并存）：
+按下面两件套声明：
 
 ```kotlin
 dependencies {
-    compileOnly("io.papermc.paper:paper-api:26.2.build.135-stable") // org.bukkit / Paper 类型
-    compileOnly("dev.folia:folia-api:26.2.build.7-beta")            // Folia 调度接口（本模板必需）
-    compileOnly("io.github.xucy10:lmili-api:26.2-R0.3")              // Mili 自有 API（Mili.scheduler() 等）
+    compileOnly("dev.folia:folia-api:26.2.build.7-beta")       // 完整 Paper/Bukkit API + Folia 调度接口
+    compileOnly("io.github.xucy10:lmili-api:26.2-R0.3")         // Mili 自有 API（Mili.scheduler() 等）
 }
 ```
 
+> `dev.folia:folia-api` 是自包含的完整 API 面（`org.bukkit`、`io.papermc.paper.**`、
+> `GlobalRegionScheduler` 等都在其中），**不要**再额外添加
+> `io.papermc.paper:paper-api`——两者都声明 capability
+> `org.spigotmc:spigot-api`，同块混用会被 Gradle 拒绝解析
+> （`Cannot select module with conflict on capability ...`）。
+
 > 兼容旧版：`26.2-R0.2` 及更早版本仍打包 Paper/Folia API 面，且其
-> `paper-mojangapi` capability 与 paper-api/folia-api 冲突——如需指向旧版，
+> `paper-mojangapi` capability 与 folia-api 冲突——如需指向旧版，
 > **只声明 lmili-api** 即可（不要在同一个依赖块里混用）。
 
 ```bash

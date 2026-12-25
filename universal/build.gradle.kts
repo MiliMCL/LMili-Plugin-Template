@@ -35,16 +35,17 @@ repositories {
 
 dependencies {
     // lmili-api 自 26.2-R0.3 起只含 fun.bm.mili.* 自有 API，不再打包
-    // Paper / Folia / Bukkit；通用模板所需的服务端 API 类型需自行声明：
-    //   - paper-api：org.bukkit / Paper 类型（brigadier、plugin.lifecycle…）
-    //   - folia-api：GlobalRegionScheduler / RegionScheduler / AsyncScheduler
-    //     等 Folia 调度接口（SchedulerAdapter 直接使用）
-    // 三者互不冲突，可安全并存。
+    // Paper / Folia / Bukkit，需要自行声明服务端 API：
+    //   dev.folia:folia-api 是自包含的完整 API 面（org.bukkit、io/papermc.paper.**、
+    //   GlobalRegionScheduler 等 Folia 调度接口都在其中），本模板只需这一个坐标。
     //
-    // （R0.2 及更早版本仍打包 Paper/Folia API 面，且与 paper-api/folia-api 的
-    //  paper-mojangapi capability 冲突——若需兼容旧版，只声明 lmili-api。）
+    // ⚠️ 不要再额外添加 io.papermc.paper:paper-api：它与 folia-api 都声明
+    // capability org.spigotmc:spigot-api，Gradle 会拒绝解析
+    // （Cannot select module with conflict on capability ...）。
+    //
+    // （lmili-api R0.2 及更早版本仍打包 Paper/Folia API 面，且其
+    //  paper-mojangapi capability 与 folia-api 冲突——兼容旧版请只声明 lmili-api。）
     compileOnly("io.github.xucy10:lmili-api:26.2-R0.3")
-    compileOnly("io.papermc.paper:paper-api:26.2.build.135-stable")
     compileOnly("dev.folia:folia-api:26.2.build.7-beta")
 
     testImplementation("org.junit.jupiter:junit-jupiter:5.10.2")

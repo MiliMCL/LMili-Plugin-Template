@@ -60,11 +60,10 @@ LMili 维护了完整的 Bukkit API 接口（连同 Paper / Folia 扩展），�
 | 模块 | 来源 | 怎么引入 |
 |------|------|----------|
 | `fun.bm.mili.api.*` | LMili 自有 | `compileOnly("io.github.xucy10:lmili-api:26.2-R0.3")` |
-| `org.bukkit.*` | Bukkit / Paper | `compileOnly("io.papermc.paper:paper-api:26.2.build.135-stable")` |
-| Folia 调度接口（通用模板必需） | Folia | `compileOnly("dev.folia:folia-api:26.2.build.7-beta")` |
+| `org.bukkit.*` 与全部 Paper / Folia API（含调度接口） | Paper + Folia | `compileOnly("dev.folia:folia-api:26.2.build.7-beta")`（自包含，勿再叠加 paper-api：两者 `org.spigotmc:spigot-api` capability 冲突） |
 
 > 兼容旧版：`26.2-R0.2` 及更早版本仍打包 Paper/Folia API 面，且其
-> `com.destroystokyo.paper:paper-mojangapi` capability 与 paper-api/folia-api
+> `com.destroystokyo.paper:paper-mojangapi` capability 与 folia-api
 > 冲突——如需指向旧版，**只声明 lmili-api**（勿混用）。
 
 ---
