@@ -2,7 +2,7 @@
 
 一份能同时运行在 **Bukkit、Paper、Folia、LMili** 上的插件模板：同一个 jar，
 运行时探测平台，调度统一走 `SchedulerAdapter` 抽象层。
-LMili 侧适配 **LMili 26.2**（依赖 `io.github.xucy10:lmili-api:26.2-R0.2`）。
+LMili 侧适配 **LMili 26.2**（依赖 `io.github.xucy10:lmili-api:26.2-R0.3`）。
 
 ## 平台探测与调度映射
 
